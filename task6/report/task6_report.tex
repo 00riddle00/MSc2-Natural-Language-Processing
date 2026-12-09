@@ -1,0 +1,294 @@
+% vim: set ft=tex tw=100 nu ai et ts=2 sts=2 sw=2:
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% Python code in the appendix
+\lstdefinestyle{code}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!60!black},
+  commentstyle=\color{gray},
+  stringstyle=\color{green!40!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  showstringspaces=false,
+}
+
+% Generated text and other plain-text outputs
+\lstdefinestyle{plain}{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large Vilnius University\\Faculty of Mathematics and Informatics\\MSc Data Science\par}
+  \vspace{4cm}
+  {\large Natural Language and Speech Signal Processing\par}
+  \vspace{1cm}
+  {\LARGE\bfseries Laboratory Work No.~6\\[0.3cm] Character-Based Text Generation\\with an LSTM
+  Network\par}
+  \vspace{3cm}
+  {\large
+    \begin{tabular}{rl}
+      Author:   & Tomas Giedraitis \\
+      Lecturer: & prof.\ Gražina Korvel \\
+    \end{tabular}\par}
+  \vfill
+  {\large Vilnius, 2026\par}
+\end{titlepage}
+
+\section{Introduction}
+
+This work builds a character-level text generator: an LSTM network reads 40 consecutive characters
+and predicts the next one, and repeated predictions produce new text in the style of the training
+corpus. The implementation follows the character-level generator of \citet[Chapter~9]{hapke2019} and
+is written in Python with PyTorch. The code is listed in Appendix~\ref{app:code} and is available at
+\url{https://github.com/00riddle00/MSc2-Natural-Language-Processing}.
+
+\section{Training Corpus}
+
+The author chosen from the NLTK Gutenberg corpus \citep{bird2009} is Jane Austen, represented by
+three novels: \emph{Emma}, \emph{Persuasion} and \emph{Sense and Sensibility}. Only
+\emph{Persuasion} (\texttt{austen-persuasion.txt}) was used, to keep training short. The text has
+466{,}292 characters and 78 distinct characters. As in \citet{hapke2019}, it was converted to lower
+case, which leaves 53 distinct characters: the newline, the space, 26 letters, 10 digits and 15
+punctuation marks and symbols (Table~\ref{tab:corpus}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{The training corpus.}
+  \label{tab:corpus}
+  \begin{tabular}{ll}
+    \toprule
+    Author                                    & Jane Austen \\
+    Text (NLTK file)                         & \emph{Persuasion} (\texttt{austen-persuasion.txt}) \\
+    Total characters                          & 466{,}292 \\
+    Distinct characters (original text)       & 78 \\
+    Distinct characters (after lower-casing)  & 53 \\
+    Training sequences (40 characters, step 3) & 155{,}418 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Character Dictionaries}
+
+The distinct characters of the corpus were sorted, and the position of each character in the sorted
+list became its index. The dictionary \texttt{char\_indices} maps each character to its index
+(\texttt{'\textbackslash n'}~$\to$~0, \texttt{' '}~$\to$~1, \ldots, \texttt{'z'}~$\to$~52) and is
+used to encode the text; \texttt{indices\_char} is the reverse mapping and decodes the generated
+indices back into characters. Sorting makes the indices the same on every run. Before entering the
+network, each index is converted to a one-hot vector of length 53.
+
+\section{Training Sequences}
+
+Each training example is a window of 40 consecutive characters, and its target is the character that
+follows the window. As in \citet{hapke2019}, the window moves 3 characters at a time, so
+neighbouring windows share 37 characters. This gave 155{,}418 sequences. The last 5\% of them
+(7{,}770, the end of the novel) were held out for validation, and the first 95\% (147{,}648) were
+used for training. The split is contiguous because a random split would put almost identical
+overlapping sequences into both sets.
+
+\section{Model Architecture}
+
+The network has the structure of the model in Chapter~9 of \citet{hapke2019}
+(Table~\ref{tab:model}). The 40 one-hot vectors of a sequence pass through one LSTM layer
+\citep{hochreiter1997} with 128 units, and only the hidden state after the last character is used (a
+many-to-one model). A fully connected layer maps this state to 53 scores, and the softmax turns them
+into probabilities of the next character.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The model architecture.}
+  \label{tab:model}
+  \begin{tabular}{llr}
+    \toprule
+    Layer & Output shape & Parameters \\
+    \midrule
+    Input (one-hot characters)            & $40 \times 53$ & 0 \\
+    LSTM, 128 units, last hidden state    & $128$          & 93{,}696 \\
+    Fully connected (linear), 53 units    & $53$           & 6{,}837 \\
+    Softmax                               & $53$           & 0 \\
+    \midrule
+    Total                                 &                & 100{,}533 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The training settings were:
+\begin{itemize}
+  \item loss: cross-entropy between the predicted distribution and the true next character;
+  \item optimiser: RMSprop with a learning rate of 0.01, as in \citet{hapke2019};
+  \item batch size 128 and 30 epochs, with the training examples reshuffled in every epoch;
+  \item the weights with the lowest validation loss were kept for text generation.
+\end{itemize}
+
+\section{Training}
+
+Training on a GPU took 97 seconds, about 3 seconds per epoch. The training loss fell from 1.92 after
+the first epoch to 1.17 after the last (Figure~\ref{fig:loss}). The validation loss reached its
+minimum, 1.388 (a perplexity of about 4.0), in epoch 12, then fluctuated between 1.39 and 1.42 and
+rose to 1.44 in the last two epochs. The model had started to overfit, so the weights from epoch 12
+were used for generation. Samples generated every 5 epochs (Appendix~\ref{app:progress}) show the
+progress: after 5 epochs most words are real but many are invented (\emph{sitted}, \emph{histody}),
+and from epoch 10 the model uses the names of characters from the novel (\emph{lady russell},
+\emph{anne}, \emph{mr elliot}, \emph{captain benwick}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{plots/loss.pdf}
+  \caption{Training and validation loss (cross-entropy) per epoch.}
+  \label{fig:loss}
+\end{figure}
+
+\section{Text Generation}
+
+Generation starts from a 40-character seed. The model predicts the distribution of the next
+character, one character is sampled from it and appended to the text, and the window moves one
+character forward. This was repeated 400 times. Before sampling, the distribution is reshaped with a
+temperature $T$, as in \citet{hapke2019}:
+\begin{equation}
+  p_i^{(T)} = \frac{p_i^{1/T}}{\sum_j p_j^{1/T}},
+\end{equation}
+where $p_i$ is the probability the model gives to character $i$. A temperature below 1 sharpens the
+distribution towards the most probable characters, and a temperature above 1 flattens it. Three
+samples were generated with $T = 0.2$, 0.7 and 1.2 from the same seed, the 40 characters starting in
+the middle of the corpus (Listing~\ref{lst:samples}).
+
+\lstinputlisting[style=plain, caption={The seed and the three generated samples; each sample begins
+  with the seed.}, label={lst:samples}]{samples.txt}
+
+\section{Evaluation of the Generated Text}
+
+For each sample, two measures were computed (Table~\ref{tab:samples}): the share of generated words
+that occur in the corpus and the share of distinct words among all generated words.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Word statistics of the generated samples.}
+  \label{tab:samples}
+  \begin{tabular}{rrrr}
+    \toprule
+    Temperature & Words & Words found in the corpus & Distinct words \\
+    \midrule
+    0.2 & 88 & 100.0\% & 35.2\% \\
+    0.7 & 76 & 90.8\% & 71.1\% \\
+    1.2 & 64 & 53.1\% & 93.8\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Temperature 0.2.} All words are real and short phrases are grammatical (\emph{``and she
+had been a state of the same place''}), but the text is highly repetitive: only 35.2\% of the words
+are distinct, and \emph{``the same of the same''} recurs. Beyond a few words it is not coherent.
+
+\paragraph{Temperature 0.7.} The vocabulary is richer and typical of the novel (\emph{engagement},
+\emph{conscious and concerned}, \emph{ma'am}), and there is little repetition. Phrases sound like
+English, but sentences break down after a few words, and about one word in ten is invented
+(\emph{afternot}, \emph{causious}).
+
+\paragraph{Temperature 1.2.} The sample is the most varied (93.8\% distinct words), but almost half
+of its words do not occur in the novel, most of them non-words (\emph{onspoutive},
+\emph{friendlmbed}), and grammar and punctuation break down. Spaces, commas, quotation marks and
+line breaks still follow the layout of the book.
+
+At all three temperatures the model learned spelling, word boundaries and punctuation, but not
+meaning.
+
+\section{Effect of the Sampling Temperature}
+
+As the temperature rose from 0.2 to 1.2, the share of words found in the corpus fell from 100\% to
+53.1\%, and the share of distinct words rose from 35.2\% to 93.8\% (Table~\ref{tab:samples}). A low
+temperature almost always picks the most probable character, so the text is correct but falls into
+loops. A high temperature picks unlikely characters more often, so the text is varied but
+misspellings accumulate. A temperature of 0.7 gave the best balance. The temperature does not change
+what the model has learned, only how its output distribution is sampled.
+
+\section{Challenges During Training}
+
+\begin{itemize}
+  \item \textbf{Memory.} One-hot encoding all sequences at once, as in \citet{hapke2019}, would need
+    $155{,}418 \times 40 \times 53$ values, about 1.3~GB as 32-bit floats. The sequences were stored
+    as integer indices (about 50~MB) and converted to one-hot vectors batch by batch inside the
+    model.
+  \item \textbf{Overfitting.} After epoch 12 the validation loss stopped improving while the
+    training loss kept falling. The held-out validation set made this visible, and the weights with
+    the lowest validation loss were kept.
+  \item \textbf{Outdated reference code.} The Keras code in \citet{hapke2019} no longer runs with
+    current library versions (the \texttt{lr} argument of the optimiser and the \texttt{np.bool}
+    type have been removed). The model was reimplemented in PyTorch with the same architecture and
+    settings, and the RMSprop parameters were set to the Keras defaults ($\rho = 0.9$, $\epsilon =
+    10^{-7}$).
+\end{itemize}
+
+\section{Limitations and Possible Improvements}
+
+\begin{itemize}
+  \item \textbf{Short context.} 40 characters are usually less than a sentence, so the model cannot
+    keep a topic. Longer input sequences would give more context, at the cost of slower training.
+  \item \textbf{Small corpus.} One novel has 466 thousand characters; all three Austen novels in the
+    corpus together have about 2 million.
+  \item \textbf{Model capacity.} One LSTM layer with 128 units has about 100 thousand parameters. A
+    second LSTM layer or more units could learn longer patterns but would need regularisation, such
+    as dropout.
+  \item \textbf{Lower case only.} Names and sentence beginnings are not capitalised. Keeping the
+    original case would raise the vocabulary from 53 to 78 characters.
+  \item \textbf{Character-level generation.} Word-level or subword-level generation would produce
+    only real words and learn relations between words, but it needs a vocabulary of thousands of
+    tokens and learned embeddings instead of one-hot vectors.
+\end{itemize}
+
+\section{Conclusions}
+
+An LSTM with 128 units trained on \emph{Persuasion} reached a validation cross-entropy of 1.39 nats
+per character after 12 epochs and then started to overfit. It generates mostly correctly spelled
+words, with the punctuation, names and vocabulary of the novel, but no coherent meaning beyond a few
+words. A temperature of 0.2 gives correct but repetitive text, 1.2 gives varied text full of
+invented words, and 0.7 gives the most readable result.
+
+\section*{Declaration on the Use of Artificial Intelligence}
+
+The code and a first draft of this report were prepared with the help of Claude (Anthropic), an AI
+assistant. The author ran all experiments, checked the results and edited the text, and takes full
+responsibility for the content of the report.
+
+\bibliographystyle{plainnat}
+\bibliography{bibliography}
+
+\clearpage
+\appendix
+
+\section{Code}
+\label{app:code}
+
+\lstinputlisting[style=code]{char_lstm.py}
+
+\clearpage
+\section{Samples Generated During Training}
+\label{app:progress}
+
+\lstinputlisting[style=plain, caption={Samples generated every 5 epochs (temperature 0.7); the
+  vertical bar marks the end of the seed.}, label={lst:progress}]{progress_samples.txt}
+
+\end{document}
