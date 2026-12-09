@@ -1,0 +1,13 @@
+CharLSTM(
+  (lstm): LSTM(53, 128, batch_first=True)
+  (dense): Linear(in_features=128, out_features=53, bias=True)
+)
+
+lstm.weight_ih_l0    (512, 53)          27,136
+lstm.weight_hh_l0    (512, 128)         65,536
+lstm.bias_ih_l0      (512,)                512
+lstm.bias_hh_l0      (512,)                512
+dense.weight         (53, 128)           6,784
+dense.bias           (53,)                  53
+
+Total trainable parameters: 100,533

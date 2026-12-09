@@ -1,0 +1,41 @@
+{
+  "author": "Jane Austen",
+  "file_ids": [
+    "austen-persuasion.txt"
+  ],
+  "lowercase": true,
+  "total_characters": 466292,
+  "unique_characters": 53,
+  "vocabulary": "\n !\"&'(),-.0123456789:;?[]`abcdefghijklmnopqrstuvwxyz",
+  "maxlen": 40,
+  "step": 3,
+  "sequences_total": 155418,
+  "sequences_train": 147648,
+  "sequences_val": 7770,
+  "device": "cuda",
+  "torch_version": "2.15.0+cu132",
+  "parameters": 100533,
+  "training_seconds": 97.3,
+  "epochs": 30,
+  "final_train_loss": 1.1702931562852799,
+  "final_val_loss": 1.441112917914814,
+  "best_val_loss": 1.3878430621504323,
+  "best_epoch": 12,
+  "samples": {
+    "0.2": {
+      "words": 88,
+      "real_word_share": 1.0,
+      "distinct_word_share": 0.352
+    },
+    "0.7": {
+      "words": 76,
+      "real_word_share": 0.908,
+      "distinct_word_share": 0.711
+    },
+    "1.2": {
+      "words": 64,
+      "real_word_share": 0.531,
+      "distinct_word_share": 0.938
+    }
+  }
+}
