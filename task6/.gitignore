@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+outputs/*.pt
+
+# Overleaf zips
+#   make overleaf-zip writes the upload zip here; make overleaf-import reads
+#   exports from anywhere. Keep zips out of the repository.
+/*.zip
+
+# Copies made by make assets (the originals are in outputs/ and the script)
+report/char_lstm.py
+report/plots/loss.pdf
+report/samples.txt
+report/progress_samples.txt
+
+# LaTeX build files
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz

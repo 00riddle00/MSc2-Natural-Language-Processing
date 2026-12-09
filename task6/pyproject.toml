@@ -1,0 +1,10 @@
+[project]
+name = "task6"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "nltk>=3.10.4",
+    "numpy>=2.5.5",
+    "torch>=2.15.0",
+]
