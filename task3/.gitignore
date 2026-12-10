@@ -1,0 +1,19 @@
+# Task 3 rules. Rules shared by all tasks are in the root .gitignore.
+
+# Prepared EMO dataset
+#   Built from data/ by make dataset; the corpus licence (CC BY 4.0) allows
+#   sharing, but the WAVs are large and reproducible.
+dataset/
+dataset_16k/
+
+# Fine-tuning runs (checkpoints of ~1 GB each, TensorBoard logs)
+training/
+
+# Scratch output from testing the scripts
+outputs/_test/
+
+# Copies made by make assets
+#   The originals are the scripts in task3/ and the figures in outputs/; make
+#   assets copies them into report/ for the LaTeX build and the Overleaf zip.
+report/*.py
+report/plots/*.pdf

@@ -1,0 +1,21 @@
+[project]
+name = "task3"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "coqui-tts[codec]>=0.28.0",
+    "librosa>=0.11.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "six>=1.17.0",
+    "soundfile>=0.13.1",
+    "tensorboard>=2.22.0",
+    "torch>=2.15.0",
+    "torchaudio>=2.11.1",
+]
+
+[dependency-groups]
+dev = [
+    "black>=26.12.0",
+    "ruff>=0.17.6",
+]
