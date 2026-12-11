@@ -1,4 +1,5 @@
 <!-- vim: set ft=markdown tw=88 nu ai et ts=2 sw=2: -->
+<!-- markdownlint-disable-file MD041 -->
 
 **Course:** Natural Language and Speech Signal Processing (5 ECTS), VU MIF, Autumn 2026
 

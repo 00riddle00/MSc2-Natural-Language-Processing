@@ -1,4 +1,5 @@
 <!-- vim: set ft=markdown tw=88 nu ai et ts=2 sw=2: -->
+<!-- markdownlint-disable-file MD041 -->
 
 **Task 6:** Character-based text generation with an LSTM
 
