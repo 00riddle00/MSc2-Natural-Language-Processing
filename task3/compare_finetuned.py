@@ -24,6 +24,7 @@ from pathlib import Path
 import librosa
 import matplotlib.pyplot as plt
 import numpy as np
+import torch
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 from TTS.api import TTS
 
@@ -85,12 +86,21 @@ def plot_losses(run_dir, path):
     fig, axes = plt.subplots(1, len(LOSSES), figsize=(11, 3.3))
     evals = series("EvalStats/avg_loss_1")
     best = min(range(len(evals)), key=lambda i: evals[i])
+    # Epoch of the weights used for synthesis (best_model.pth). The trainer
+    # keeps the lowest mean of the generator and discriminator validation
+    # losses, and this record starts again with each --continue.
+    checkpoint = torch.load(
+        run_dir / "best_model.pth", map_location="cpu", weights_only=False
+    )
+    model_epoch = checkpoint["epoch"] + 1
     curves = {
         "epochs_completed": len(evals),
         # sum of the epoch training times, without validation or pauses
         "training_time_min": round(sum(series("TrainEpochStats/epoch_time")) / 60, 1),
-        "best_epoch": best + 1,
-        "best_val_loss_1": round(evals[best], 3),
+        "model_epoch": model_epoch,
+        "model_val_loss_1": round(evals[model_epoch - 1], 3),
+        "lowest_val_loss_1_epoch": best + 1,
+        "lowest_val_loss_1": round(evals[best], 3),
     }
     for ax, (tag, title) in zip(axes, LOSSES):
         for prefix, label in [
@@ -101,6 +111,7 @@ def plot_losses(run_dir, path):
             epochs = np.arange(1, len(values) + 1)
             ax.plot(epochs, values, label=label)
             curves[f"{label}_{tag}"] = [round(v, 3) for v in values]
+        ax.axvline(model_epoch, color="gray", ls="--", lw=0.8, label="model used")
         ax.set(title=title, xlabel="Epoch", ylabel="Loss")
         ax.legend()
     fig.tight_layout()
@@ -181,7 +192,7 @@ def main():
         "losses": curves,
     }
     (OUT / "before_after.json").write_text(json.dumps(results, indent=2) + "\n")
-    print({k: curves[k] for k in list(curves)[:4]})
+    print({k: curves[k] for k in list(curves)[:6]})
     print(f"{'':24}{'before':>12}{'after':>12}")
     for key in before_stats:
         print(f"{key:24}{before_stats[key]:>12}{after_stats[key]:>12}")
