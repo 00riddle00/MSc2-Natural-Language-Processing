@@ -24,7 +24,6 @@ from pathlib import Path
 import librosa
 import matplotlib.pyplot as plt
 import numpy as np
-import torch
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 from TTS.api import TTS
 
@@ -44,7 +43,10 @@ LOSSES = [
 
 REC = Path("recordings")
 OUT = Path("outputs")
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+# Synthesis of two short sentences is fast on the CPU. On the GPU, Coqui TTS
+# 0.28 keeps the speaker encoder's input on the CPU while its weights are on
+# the GPU, and cloning a voice from speaker_wav fails.
+DEVICE = "cpu"
 
 
 def load_finetuned(run_dir):
