@@ -1,0 +1,16 @@
+{
+  "model": "tts_models/multilingual/multi-dataset/your_tts",
+  "languages": [
+    "en",
+    "fr-fr",
+    "pt-br"
+  ],
+  "lithuanian_supported": false,
+  "missing_characters": {
+    "en": [],
+    "lt": [
+      "\u0117",
+      "\u0161"
+    ]
+  }
+}
