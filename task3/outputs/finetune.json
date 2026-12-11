@@ -1,0 +1,13 @@
+{
+  "train_samples": 2506,
+  "val_samples": 278,
+  "epochs_planned": 1000,
+  "batch_size": 12,
+  "learning_rate": 0.0001,
+  "language_embedding": "en",
+  "device": "NVIDIA GeForce RTX 3060",
+  "run_dir": "training/yourtts-lt-finetune-December-10-2026_07+18PM-bb878a0",
+  "resumed_from_steps": [
+    32039
+  ]
+}
