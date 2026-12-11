@@ -69,7 +69,13 @@ def analyse(path):
         y, fmin=F0_MIN, fmax=F0_MAX, sr=SR, frame_length=N_FFT, hop_length=HOP
     )
     times = librosa.times_like(f0, sr=SR, hop_length=HOP)
-    f0_voiced = f0[voiced & ~np.isnan(f0)]
+    # Only voiced frames inside the trimmed speech region count, and none at
+    # the bottom of the search range: in the silence around speech, low-
+    # frequency room noise is tracked there as F0 = F0_MIN.
+    in_speech = np.zeros(len(f0), dtype=bool)
+    in_speech[start // HOP : end // HOP] = True
+    f0 = np.where(voiced & in_speech & (f0 > F0_MIN), f0, np.nan)
+    f0_voiced = f0[~np.isnan(f0)]
 
     stats = {
         "duration_s": round(len(y) / SR, 3),
