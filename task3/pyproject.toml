@@ -19,3 +19,8 @@ dev = [
     "black>=26.12.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+# The local modules (analyze, prepare_dataset, zip_part) are first-party also
+# when Ruff runs from the repository root, as in an editor.
+src = ["."]
