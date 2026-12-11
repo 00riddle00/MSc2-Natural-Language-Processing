@@ -1,0 +1,427 @@
+% vim: set ft=tex tw=100 nu ai et ts=2 sts=2 sw=2:
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T2A,T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage[round]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% Python code in the appendix
+\lstdefinestyle{code}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!60!black},
+  commentstyle=\color{gray},
+  stringstyle=\color{green!40!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  showstringspaces=false,
+  extendedchars=true,
+  inputencoding=utf8,
+  literate={ą}{{\k{a}}}1 {č}{{\v{c}}}1 {ę}{{\k{e}}}1 {ė}{{\.{e}}}1 {į}{{\k{i}}}1
+    {š}{{\v{s}}}1 {ų}{{\k{u}}}1 {ū}{{\={u}}}1 {ž}{{\v{z}}}1 {ē}{{\={e}}}1 {ī}{{\={\i}}}1
+    {ǔ}{{\v{u}}}1 {ч}{{\fontencoding{T2A}\selectfont\cyrch}}1
+    {ш}{{\fontencoding{T2A}\selectfont\cyrsh}}1 {ж}{{\fontencoding{T2A}\selectfont\cyrzh}}1
+    {├}{{|}}1 {─}{{-}}1 {└}{{`}}1,
+}
+
+% Plain-text outputs
+\lstdefinestyle{plain}{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large Vilnius University\\Faculty of Mathematics and Informatics\\MSc Data Science\par}
+  \vspace{4cm}
+  {\large Natural Language and Speech Signal Processing\par}
+  \vspace{1cm}
+  {\LARGE\bfseries Laboratory Work No.~3\\[0.3cm] Zero-Shot Speech Synthesis and Fine-Tuning\\with
+  YourTTS\par}
+  \vspace{3cm}
+  {\large
+    \begin{tabular}{rl}
+      Author:   & Tomas Giedraitis \\
+      Lecturer: & prof.\ Gražina Korvel \\
+    \end{tabular}\par}
+  \vfill
+  {\large Vilnius, 2026\par}
+\end{titlepage}
+
+\section{Introduction}
+
+This work uses the pretrained YourTTS model to synthesise an English and a Lithuanian sentence in
+the voice of the author (zero-shot voice cloning) and compares the synthesised speech with the
+natural recordings. It then prepares a Lithuanian single-speaker dataset from the EMO corpus and, as
+the additional task, fine-tunes YourTTS on it. The code is written in Python, listed in
+Appendix~\ref{app:code} and available at
+\url{https://github.com/00riddle00/MSc2-Natural-Language-Processing}.
+
+\section{YourTTS and Its Supported Languages}
+\label{sec:yourtts}
+
+YourTTS \citep{casanova2022} is a multilingual, multi-speaker text-to-speech model based on VITS
+\citep{kim2021}. It converts text directly into a 16~kHz waveform. The voice is set by a
+512-dimensional speaker embedding (d-vector), which a separate speaker encoder computes from a
+short reference recording, so the model can imitate a voice it has not seen in training (zero-shot
+synthesis). A language embedding selects the language. The released checkpoint
+\texttt{tts\_models/multilingual/multi-dataset/your\_tts} was used through the Coqui TTS library
+\citep{coquitts}.
+
+The model supports three languages: English (\texttt{en}), French (\texttt{fr-fr}) and Brazilian
+Portuguese (\texttt{pt-br}). Lithuanian is not among them. The model reads characters, not
+phonemes, and its character set contains the Lithuanian letters ą, ę and ū but not č, ė, į, š, ų
+and ž. Characters outside the set are discarded, so in the Lithuanian test sentence the letters š
+and ė were dropped before synthesis.
+
+\section{Zero-Shot Synthesis in English}
+\label{sec:en}
+
+The author recorded the sentence ``This is a test of the speech synthesis system.'' with a Blue
+Yeti X microphone in Audacity (\texttt{reference\_en.wav}). YourTTS synthesised the same sentence
+with the English language setting and this recording as the speaker reference. The parameters of
+the recordings and the synthesised files are given in Table~\ref{tab:files}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Audio parameters of the reference recordings and the synthesised files.}
+  \label{tab:files}
+  \begin{tabular}{lrrl}
+    \toprule
+    File & Duration (s) & Sampling frequency (Hz) & Format \\
+    \midrule
+    \texttt{reference\_en.wav} & 3.776 & 48{,}000 & WAV, 16-bit PCM, mono \\
+    \texttt{synth\_en.wav}     & 3.777 & 16{,}000 & WAV, 16-bit PCM, mono \\
+    \texttt{reference\_lt.wav} & 3.807 & 48{,}000 & WAV, 16-bit PCM, mono \\
+    \texttt{synth\_lt.wav}     & 3.729 & 16{,}000 & WAV, 16-bit PCM, mono \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+For the comparison, both signals were resampled to 16~kHz, and silence more than 30~dB below the
+peak was trimmed from the beginning and the end. The long-term average magnitude spectrum was
+computed with a 1024-point FFT (64~ms frames, 10~ms hop), and F0 was estimated with pYIN
+\citep{mauch2014} in the range 60-400~Hz, both with librosa \citep{mcfee2015}. The F0 statistics
+use only voiced frames inside the speech (Table~\ref{tab:stats}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of natural and synthesised speech (after trimming silence).}
+  \label{tab:stats}
+  \begin{tabular}{lrrrr}
+    \toprule
+                                & \multicolumn{2}{c}{English} & \multicolumn{2}{c}{Lithuanian} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+                                & Natural & Synthesised & Natural & Synthesised \\
+    \midrule
+    Speech duration (s)         & 2.78   & 2.88   & 2.85   & 2.88 \\
+    F0 mean (Hz)                & 106.5  & 118.3  & 118.7  & 117.2 \\
+    F0 median (Hz)              & 104.5  & 118.6  & 118.6  & 117.3 \\
+    F0 standard deviation (Hz)  & 18.6   & 21.0   & 21.6   & 15.7 \\
+    F0 range (Hz)               & 71-156 & 74-155 & 79-165 & 80-150 \\
+    Voiced frames (\%)          & 57.0   & 60.1   & 60.7   & 65.6 \\
+    Spectral centroid (Hz)      & 2{,}319 & 2{,}457 & 2{,}338 & 2{,}250 \\
+    Spectral roll-off, 85\% (Hz) & 4{,}034 & 4{,}086 & 4{,}028 & 3{,}653 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Quality.} In the author's opinion, the synthesised voice is fairly similar to his own,
+most of all in a few short segments. The speech is mostly robotic and slightly metallic, with some
+natural-sounding parts. All words are intelligible except \emph{synthesis}, whose syllables are run
+together so that the word is hard to recognise. Rhythm and intonation resemble the original but are
+not quite right: the speech feels slightly too fast, and some words are stressed unnaturally.
+
+\paragraph{Comparison.} The plots are shown in Figure~\ref{fig:en}.
+\begin{itemize}
+  \item \textbf{Duration.} The speech lasts 2.78~s in the recording and 2.88~s in the synthesised
+    signal, so the impression of a faster tempo comes from the timing inside the sentence, not from
+    its total length. The total file durations are not comparable, because the synthesised file
+    has no leading silence.
+  \item \textbf{Waveform.} The synthesised signal is normalised to full scale by the library, while
+    the recording peaks at about 0.4 ($-7.7$~dBFS), so their amplitudes cannot be compared
+    directly. In the synthesised signal, syllables start with sharper amplitude peaks.
+  \item \textbf{Spectrum.} Below 1~kHz the two spectra almost coincide. Between 1 and 4~kHz the
+    recording has distinct peaks near 1.5, 2.5 and 3.5~kHz, while the synthesised spectrum is
+    flatter and up to 10~dB lower; above 4~kHz the levels are similar. The spectral centroid is
+    higher for the synthesised signal (2{,}457 vs 2{,}319~Hz), and the roll-off is almost the same.
+    The sharp drop of the natural spectrum near 7.8~kHz is caused by the anti-aliasing filter of
+    the resampling from 48 to 16~kHz.
+  \item \textbf{F0.} The synthesised voice is higher by about 12~Hz (mean 118.3 vs 106.5~Hz), with a
+    similar spread and range. Both contours rise to about 155~Hz on \emph{This} and fall to 75-90~Hz
+    by the end of the sentence, but the synthesised contour stays high for longer at the start and
+    lies above the natural one for most of the sentence.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{plots/analysis_en.pdf}
+  \caption{English: waveforms of the natural and synthesised signals, their long-term average
+    magnitude spectra and F0 contours (pYIN), aligned at the start of speech.}
+  \label{fig:en}
+\end{figure}
+
+\section{Zero-Shot Synthesis in Lithuanian}
+\label{sec:lt}
+
+The recording \texttt{reference\_lt.wav} (Table~\ref{tab:files}) of the sentence ``Tai yra šnekos
+sintezės sistemos testas.'' was made in the same way. The sentence was synthesised with the English
+language setting, because YourTTS does not support Lithuanian. The letters š and ė were discarded
+before synthesis (Section~\ref{sec:yourtts}), so the model read ``tai yra nekos sintezs sistemos
+testas''.
+
+\paragraph{Quality.} In the author's opinion, the voice does not resemble his own at all, and the
+speech is robotic. All sounds are pronounced in an English way. The words \emph{šnekos sintezės}
+are unintelligible: without š and ė they merge into one invented word, close to
+\emph{nekosintes}. The other words can be understood with some effort, as with early mobile-phone
+speech synthesisers. Rhythm, tempo and intonation do not match the natural recording.
+
+\paragraph{Comparison.} The plots are shown in Figure~\ref{fig:lt}.
+\begin{itemize}
+  \item \textbf{Duration.} The speech durations are almost equal (2.85 vs 2.88~s), although the
+    synthesised text has two letters fewer.
+  \item \textbf{Spectrum.} The synthesised spectrum lies about 5~dB below the natural one across
+    most of the 1-7~kHz range. Its spectral centroid (2{,}250 vs 2{,}338~Hz) and roll-off
+    (3{,}653 vs 4{,}028~Hz) are also lower. The share of voiced frames is higher in the
+    synthesised signal (65.6 vs 60.7\%), which fits the loss of the voiceless š.
+  \item \textbf{F0.} The mean F0 is almost the same (117.2 vs 118.7~Hz), but the synthesised
+    contour is flatter: its standard deviation is 15.7 instead of 21.6~Hz, and its maximum is
+    150 instead of 165~Hz. The natural contour has two sharp rises to 160-165~Hz on stressed
+    syllables, about 0.5 and 1.3~s after the start of speech. The synthesised contour has no
+    such rises: after starting at about 150~Hz it stays within 105-130~Hz and falls at the end.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{plots/analysis_lt.pdf}
+  \caption{Lithuanian: waveforms of the natural and synthesised signals, their long-term average
+    magnitude spectra and F0 contours (pYIN), aligned at the start of speech.}
+  \label{fig:lt}
+\end{figure}
+
+\section{Lithuanian Dataset}
+\label{sec:dataset}
+
+The dataset was taken from the Lithuanian Emotional Speech Corpus EMO \citep{emo2026}, which
+contains 301 hours of acted emotional speech by 89 speakers, recorded as 96~kHz, 24-bit mono WAV
+files. Only one archive part, \texttt{emo-wavs.zip.009} (10~GiB), was downloaded. A single part of a
+split ZIP archive cannot be opened with \texttt{unzip}, so \texttt{zip\_part.py} reads the part
+directly and extracts every recording that lies wholly inside it. The part contained 17{,}095
+complete recordings, all with the emotion N (surprise) and all by female speakers aged 18-60, from
+26 speakers. Speaker 45, who had the most recordings, was selected (Table~\ref{tab:dataset}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{The selected EMO recordings.}
+  \label{tab:dataset}
+  \begin{tabular}{ll}
+    \toprule
+    Speaker                         & 45 (female, 18-60 years) \\
+    Emotion                         & N, surprise (\emph{nuostaba}) \\
+    Recordings                      & 2{,}784 \\
+    Total duration                  & 8{,}178.8~s (136.3~min) \\
+    Sampling frequency              & 96{,}000~Hz \\
+    Bit depth                       & 24 bits (PCM) \\
+    Channels                        & 1 (mono) \\
+    Duration: min / mean / max      & 0.81 / 2.94 / 7.98~s \\
+    Training / validation recordings & 2{,}506 / 278 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All recordings have the same audio parameters. Their durations range from 0.81 to 7.98~s, with a
+mean of 2.94~s and a median of 2.46~s. The distribution is skewed to the right: most recordings last
+1-3~s, and few are longer than 6~s (Figure~\ref{fig:durations}). The recordings were shuffled with a
+fixed seed and split into 90\% training and 10\% validation sets. They were saved as
+\texttt{dataset/wavs/0001.wav}, \texttt{0002.wav}, \ldots, and \texttt{metadata\_train.csv} and
+\texttt{metadata\_val.csv} pair each file with its transcription.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{plots/durations.pdf}
+  \caption{Histogram of the durations of the 2{,}784 selected recordings; the dashed line marks the
+    mean.}
+  \label{fig:durations}
+\end{figure}
+
+\section{Additional Task: Fine-Tuning YourTTS}
+
+\subsection{Data and Training Setup}
+
+The released checkpoint was fine-tuned on the dataset of Section~\ref{sec:dataset}: 2{,}506 training
+and 278 validation recordings, resampled from 96 to 16~kHz. The architecture, the character set and
+the language table were kept, so that all pretrained weights could be loaded. The English language
+embedding was therefore used, as in the zero-shot experiment, and the six Lithuanian letters missing
+from the character set were replaced with characters that are in the set but unused in its training
+data (Table~\ref{tab:charmap}). Instead of being discarded, these letters get their sounds learned
+during fine-tuning.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Lithuanian letters missing from the YourTTS character set and the characters used for
+    them in the fine-tuning data.}
+  \label{tab:charmap}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Lithuanian letter & č & š & ž & ė & į & ų \\
+    Character used    & {\fontencoding{T2A}\selectfont\cyrch}
+                      & {\fontencoding{T2A}\selectfont\cyrsh}
+                      & {\fontencoding{T2A}\selectfont\cyrzh} & \={e} & \={\i} & \v{u} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The learning rate was halved from the original $2 \cdot 10^{-4}$, because the model starts from
+pretrained weights and the dataset is small, and a batch size of 16 ran out of GPU memory
+(Table~\ref{tab:training}). The training objective is that of YourTTS \citep{casanova2022}: an L1
+loss on mel spectrograms, KL divergence, duration, adversarial and feature-matching losses, and the
+speaker consistency loss. After each epoch the model was evaluated on the validation set, and the
+trainer kept the weights with the lowest mean of the generator and discriminator losses.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Main fine-tuning parameters.}
+  \label{tab:training}
+  \begin{tabular}{ll}
+    \toprule
+    Starting point                & released YourTTS checkpoint \\
+    Training / validation samples & 2{,}506 / 278 \\
+    Epochs                        & 350 (72{,}800 steps), stopped manually \\
+    Batch size                    & 12 (208 steps per epoch) \\
+    Learning rate                 & $10^{-4}$ (generator and discriminator), $\times 0.999875$ per
+                                    epoch \\
+    Optimiser                     & AdamW ($\beta_1 = 0.8$, $\beta_2 = 0.99$, weight decay 0.01) \\
+    Precision                     & 32-bit floating point \\
+    Hardware                      & NVIDIA GeForce RTX 3060 (12~GB) \\
+    Total training time           & 933~min (15.6~h), without validation \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Training}
+
+The run was stopped manually after 350 epochs. The training steps alone took 933~minutes
+(15.6~hours), without validation and a 50-minute pause after which the run was resumed from its last
+checkpoint (Figure~\ref{fig:losses}). The validation mel-spectrogram loss fell from 20.10 after the
+first epoch to 18.13 at epoch 174 and to about 18.0 at the end (training: 20.55 to 17.56), so the
+model kept improving its reconstruction of the recordings. The total generator loss reached its
+lowest validation value, 23.35, at epoch 89 and rose to about 24.6 after epoch 150. This rise comes
+from the adversarial training: the discriminator's training loss fell from 2.38 to 2.00 while its
+validation loss rose from 2.42 to 2.58, so it learned the training recordings better and penalised
+the generator more. The model used below is from epoch 174 (validation generator loss 23.54). The
+trainer's record of the best loss starts again when a run is resumed, so this is the best model of
+epochs 154-350; its loss is within the epoch-to-epoch fluctuation of that of epoch 89.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{plots/finetune_loss.pdf}
+  \caption{Training and validation losses per epoch; the dashed line marks the epoch of the model
+    used for synthesis.}
+  \label{fig:losses}
+\end{figure}
+
+\subsection{Lithuanian Speech Before and After Fine-Tuning}
+
+\paragraph{Intelligibility.} The fine-tuned model synthesised the mapped text, so no letter was
+discarded, once with the author's recording as the speaker reference and once with the embedding of
+speaker 45. In the author's opinion, the sentence is much more intelligible than before, when it
+could hardly be understood. The sounds š and ė are pronounced, and the speech sounds Lithuanian:
+even wrongly divided words sound like possible Lithuanian words. \emph{Šnekos} and \emph{sintezės}
+are still divided into syllables wrongly and almost merged; \emph{šnekos} is easy to recognise,
+\emph{sintezės} is not. Tempo, pitch and intonation sound good, and an emotion is audible, although
+the speech is still somewhat robotic. The voice, however, is no longer the author's: it sounds like
+a woman, with some of the calmness of his voice but a more commanding tone. In the voice of speaker
+45, the sentence sounds like a real Lithuanian speaker with clearly audible surprise; more words are
+divided wrongly (\emph{testas} sounds like \emph{tęstas}), so the intelligibility is about the same.
+
+\paragraph{Comparison.} The signals are compared in Figure~\ref{fig:beforeafter}.
+\begin{itemize}
+  \item \textbf{Waveform and spectrogram.} After fine-tuning the speech is 48\% longer (4.26 vs
+    2.88~s), as no letters are dropped and the tempo is slower. The syllables are separated by short
+    pauses, the fricatives appear as more distinct high-frequency bursts up to 8~kHz, and the
+    harmonics are spaced more widely.
+  \item \textbf{F0.} The mean F0 rose from 117 to 151~Hz (range 119-210~Hz), towards the female
+    training speaker. Before fine-tuning the contour fell gradually from 150 to 80~Hz; after it, the
+    contour has large rises, to 180-190~Hz on two words and to 210~Hz near the end, typical of the
+    surprised intonation of the training recordings.
+  \item \textbf{Voicing.} The share of voiced frames fell from 65.6 to 63.3\%, closer to the
+    author's recording (60.7\%), as the voiceless š is pronounced again.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{plots/before_after.pdf}
+  \caption{Lithuanian test sentence before and after fine-tuning (cloned from the author's
+    recording): waveforms, spectrograms and F0 contours (pYIN), aligned at the start of speech.}
+  \label{fig:beforeafter}
+\end{figure}
+
+\paragraph{Conclusions of the experiment.} Fine-tuning on 2.3~hours of one Lithuanian speaker taught
+the model Lithuanian pronunciation, including the six missing letters, and made the test sentence
+largely intelligible. The cost is zero-shot cloning: the model reproduces the training speaker's
+voice, pitch and emotion even when given the author's recording. Keeping both would need more
+speakers, and the falling mel-spectrogram loss suggests that longer training could still improve the
+pronunciation.
+
+\section{Conclusions}
+
+YourTTS cloned the author's voice fairly well in English, a supported language: all words but one
+were intelligible, the speech duration differed by 0.1~s and the mean F0 by 12~Hz. In Lithuanian it
+produced an unrecognisable voice with English pronunciation and a flat F0 contour, and two words
+were unintelligible because š and ė were discarded. Fine-tuning on the prepared EMO dataset (2{,}784
+recordings, 136~minutes) for 15.6~hours on one GPU made the Lithuanian sentence largely
+intelligible, but in the voice and intonation of the training speaker.
+
+\section*{Declaration on the Use of Artificial Intelligence}
+
+The code and a first draft of this report were prepared with the help of Claude (Anthropic), an AI
+assistant. The author ran all experiments, checked the results and edited the text, and takes full
+responsibility for the content of the report.
+
+\bibliographystyle{plainnat}
+\bibliography{bibliography}
+
+\clearpage
+\appendix
+
+\section{Code}
+\label{app:code}
+
+\subsection*{\texttt{synthesize.py}}
+\lstinputlisting[style=code]{synthesize.py}
+
+\subsection*{\texttt{analyze.py}}
+\lstinputlisting[style=code]{analyze.py}
+
+\subsection*{\texttt{prepare\_dataset.py}}
+\lstinputlisting[style=code]{prepare_dataset.py}
+
+\subsection*{\texttt{zip\_part.py}}
+\lstinputlisting[style=code]{zip_part.py}
+
+\subsection*{\texttt{finetune.py}}
+\lstinputlisting[style=code]{finetune.py}
+
+\subsection*{\texttt{compare\_finetuned.py}}
+\lstinputlisting[style=code]{compare_finetuned.py}
+
+\end{document}
