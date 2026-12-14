@@ -1,0 +1,22 @@
+[project]
+name = "task2"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "librosa>=0.11.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "soundfile>=0.13.1",
+    "torch>=2.15.0",
+]
+
+[dependency-groups]
+dev = [
+    "black>=26.12.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+# The local modules (features, train) are first-party also when Ruff runs from
+# the repository root, as in an editor.
+src = ["."]

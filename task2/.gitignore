@@ -1,0 +1,7 @@
+# Task 2 rules. Rules shared by all tasks are in the root .gitignore.
+
+# Copies made by make assets
+#   The originals are the scripts in task2/ and the figures in outputs/; make
+#   assets copies them into report/ for the LaTeX build and the Overleaf zip.
+report/*.py
+report/plots/*.pdf
