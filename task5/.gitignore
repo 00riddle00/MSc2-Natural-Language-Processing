@@ -1,0 +1,18 @@
+# Task 5 rules. Rules shared by all tasks are in the root .gitignore.
+
+# spaCy annotations and embeddings
+#   Written by make preprocess and make embed (about 0.6 GB); reproducible.
+cache/
+
+# Copies made by make assets
+#   The originals are in outputs/ and the task folder; make assets copies them
+#   into report/ for the LaTeX build and the Overleaf zip.
+report/*.py
+report/plots/
+
+# Large per-text outputs
+#   outputs/dataset.csv (7.9 MB, corpus transcriptions) and
+#   outputs/predictions.csv (2.3 MB); make dataset and make classify rewrite
+#   them in seconds from the corpus metadata.
+outputs/dataset.csv
+outputs/predictions.csv
