@@ -40,6 +40,10 @@ URL = "http://download.tensorflow.org/data/speech_commands_v0.02.tar.gz"
 SHA256 = "af14739ee7dc311471de98f5f9d2c9191b18aedfe957f4a6ff791c709868ff58"
 WORDS = ["yes", "no", "up", "down", "left", "right", "on", "off", "stop", "go"]
 NOISE_DIR = "_background_noise_"
+# Noise statistics: frequency bands (lower edges; the last band ends at the
+# Nyquist frequency) and the frame length of the loudness spread.
+NOISE_BAND_EDGES_HZ = [0, 500, 2000, 4000]
+NOISE_FRAME_S = 0.1
 
 DATA = Path("data")
 ARCHIVE = DATA / "speech_commands_v0.02.tar.gz"
@@ -172,12 +176,34 @@ def audio_stats(rows):
 
 
 def noise_stats():
+    """Length, spectrum and loudness spread of the background noise recordings.
+
+    band_power_share: share of the total power in each frequency band, from the
+    power spectrum of the whole recording. level_spread_db: 90th minus 10th
+    percentile of the power of 100 ms frames, in dB; near 0 for stationary
+    noise, large for noise that comes and goes.
+    """
     out = {}
     for wav in sorted((ROOT / NOISE_DIR).glob("*.wav")):
-        info = sf.info(wav)
+        x, sr = sf.read(wav, dtype="float64")
+        spectrum = np.abs(np.fft.rfft(x)) ** 2
+        freqs = np.fft.rfftfreq(len(x), 1 / sr)
+        band = np.searchsorted(NOISE_BAND_EDGES_HZ, freqs, side="right") - 1
+        shares = np.bincount(band, weights=spectrum) / spectrum.sum()
+        uppers = NOISE_BAND_EDGES_HZ[1:] + [sr // 2]
+        frame = int(NOISE_FRAME_S * sr)
+        frames = x[: len(x) // frame * frame].reshape(-1, frame)
+        level_db = 10 * np.log10(np.mean(frames**2, axis=1) + 1e-12)
         out[wav.stem] = {
-            "sampling_rate_hz": info.samplerate,
-            "duration_s": round(info.frames / info.samplerate, 1),
+            "sampling_rate_hz": sr,
+            "duration_s": round(len(x) / sr, 1),
+            "band_power_share": {
+                f"{lo}-{hi} Hz": round(float(s), 3)
+                for lo, hi, s in zip(NOISE_BAND_EDGES_HZ, uppers, shares)
+            },
+            "level_spread_db": round(
+                float(np.percentile(level_db, 90) - np.percentile(level_db, 10)), 1
+            ),
         }
     return out
 
