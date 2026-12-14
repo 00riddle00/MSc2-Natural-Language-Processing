@@ -20,6 +20,7 @@ Outputs: data/speech_commands/ (extracted audio), data/splits.csv,
 """
 
 import csv
+import hashlib
 import json
 import tarfile
 import urllib.request
@@ -33,6 +34,10 @@ import soundfile as sf
 # Configuration
 # ---------------------------------------------------------------------------
 URL = "http://download.tensorflow.org/data/speech_commands_v0.02.tar.gz"
+# SHA-256 of the intact archive (2,428,923,189 bytes). A broken download is
+# otherwise easy to miss: tarfile stops at the first damaged block without an
+# error and extracts only the files before it.
+SHA256 = "af14739ee7dc311471de98f5f9d2c9191b18aedfe957f4a6ff791c709868ff58"
 WORDS = ["yes", "no", "up", "down", "left", "right", "on", "off", "stop", "go"]
 NOISE_DIR = "_background_noise_"
 
@@ -71,6 +76,21 @@ def download():
     tmp.rename(ARCHIVE)
 
 
+def verify():
+    """Stop if the archive is damaged; delete it so that it is downloaded again."""
+    print(f"Checking the SHA-256 checksum of {ARCHIVE} ...")
+    digest = hashlib.sha256()
+    with ARCHIVE.open("rb") as f:
+        while chunk := f.read(1 << 20):
+            digest.update(chunk)
+    if digest.hexdigest() != SHA256:
+        ARCHIVE.unlink()
+        raise SystemExit(
+            f"{ARCHIVE} is damaged (checksum mismatch) and was deleted. Run the"
+            " script again to download it again."
+        )
+
+
 def extract():
     if (ROOT / "testing_list.txt").exists():
         print(f"Already extracted: {ROOT}")
@@ -81,6 +101,9 @@ def extract():
             m for m in tar if Path(m.name).parts and Path(m.name).parts[0] in KEEP
         ]
         tar.extractall(ROOT, members=members, filter="data")
+    missing = [name for name in sorted(KEEP) if not (ROOT / name).exists()]
+    if missing:
+        raise SystemExit(f"Not found in the archive: {', '.join(missing)}")
 
 
 # ---------------------------------------------------------------------------
@@ -161,6 +184,8 @@ def noise_stats():
 
 def main():
     download()
+    if not (ROOT / "testing_list.txt").exists():
+        verify()
     extract()
 
     rows = split_recordings()
