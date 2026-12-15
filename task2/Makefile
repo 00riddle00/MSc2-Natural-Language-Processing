@@ -23,8 +23,8 @@ PY := uv run --no-sync python -B
 # Files the report includes; copied into report/ (the figures into
 # report/plots/) so that Overleaf has them too.
 REPORT_CODE := prepare_data.py features.py train.py evaluate.py
-REPORT_PLOTS := $(addprefix $(OUT_DIR)/,feature_example.pdf training.pdf noisy_example.pdf \
-	accuracy_vs_snr.pdf per_word.pdf confusion.pdf)
+REPORT_PLOTS := $(addprefix $(OUT_DIR)/,feature_example.pdf noisy_example.pdf accuracy_vs_snr.pdf \
+	per_word.pdf confusion.pdf)
 
 # --- Phony targets --------------------------------------------------------------
 .PHONY: all help setup data features smoke-test train evaluate assets
