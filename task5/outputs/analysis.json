@@ -1,0 +1,977 @@
+{
+  "texts": 134951,
+  "length_words": {
+    "joy": {
+      "mean": 7.14,
+      "median": 6.0,
+      "std": 4.07,
+      "min": 2,
+      "max": 25
+    },
+    "sadness": {
+      "mean": 6.83,
+      "median": 6.0,
+      "std": 3.93,
+      "min": 2,
+      "max": 28
+    },
+    "surprise": {
+      "mean": 7.04,
+      "median": 6.0,
+      "std": 3.88,
+      "min": 2,
+      "max": 25
+    },
+    "anger": {
+      "mean": 7.38,
+      "median": 6.0,
+      "std": 4.29,
+      "min": 2,
+      "max": 27
+    },
+    "neutral": {
+      "mean": 7.74,
+      "median": 7.0,
+      "std": 4.28,
+      "min": 2,
+      "max": 25
+    }
+  },
+  "vocabulary": {
+    "per_class": {
+      "joy": {
+        "content_lemmas": 107937,
+        "distinct_lemmas": 9376
+      },
+      "sadness": {
+        "content_lemmas": 103971,
+        "distinct_lemmas": 11224
+      },
+      "surprise": {
+        "content_lemmas": 98570,
+        "distinct_lemmas": 10521
+      },
+      "anger": {
+        "content_lemmas": 102601,
+        "distinct_lemmas": 12255
+      },
+      "neutral": {
+        "content_lemmas": 152897,
+        "distinct_lemmas": 12897
+      }
+    },
+    "top_lemmas": {
+      "joy": [
+        [
+          "džiaugsmas",
+          1573,
+          14.57
+        ],
+        [
+          "diena",
+          1146,
+          10.62
+        ],
+        [
+          "gyvenimas",
+          1069,
+          9.9
+        ],
+        [
+          "širdis",
+          849,
+          7.87
+        ],
+        [
+          "laimė",
+          726,
+          6.73
+        ],
+        [
+          "žmogus",
+          667,
+          6.18
+        ],
+        [
+          "geras",
+          662,
+          6.13
+        ],
+        [
+          "metai",
+          650,
+          6.02
+        ],
+        [
+          "naujas",
+          638,
+          5.91
+        ],
+        [
+          "vaikas",
+          556,
+          5.15
+        ],
+        [
+          "darbas",
+          511,
+          4.73
+        ],
+        [
+          "meilė",
+          499,
+          4.62
+        ],
+        [
+          "šypsena",
+          476,
+          4.41
+        ],
+        [
+          "dėkoju",
+          456,
+          4.22
+        ],
+        [
+          "nuostabus",
+          450,
+          4.17
+        ]
+      ],
+      "sadness": [
+        [
+          "žmogus",
+          1188,
+          11.43
+        ],
+        [
+          "gyvenimas",
+          699,
+          6.72
+        ],
+        [
+          "liūdnas",
+          601,
+          5.78
+        ],
+        [
+          "diena",
+          479,
+          4.61
+        ],
+        [
+          "metai",
+          463,
+          4.45
+        ],
+        [
+          "atrodyti",
+          444,
+          4.27
+        ],
+        [
+          "liūdesys",
+          424,
+          4.08
+        ],
+        [
+          "mintis",
+          386,
+          3.71
+        ],
+        [
+          "pasaulis",
+          365,
+          3.51
+        ],
+        [
+          "namas",
+          364,
+          3.5
+        ],
+        [
+          "sakyti",
+          307,
+          2.95
+        ],
+        [
+          "sunkus",
+          305,
+          2.93
+        ],
+        [
+          "gyventi",
+          302,
+          2.9
+        ],
+        [
+          "laikas",
+          293,
+          2.82
+        ],
+        [
+          "vaikas",
+          276,
+          2.65
+        ]
+      ],
+      "surprise": [
+        [
+          "žmogus",
+          963,
+          9.77
+        ],
+        [
+          "patikėti",
+          609,
+          6.18
+        ],
+        [
+          "metai",
+          604,
+          6.13
+        ],
+        [
+          "neįtikėtinas",
+          561,
+          5.69
+        ],
+        [
+          "pasaulis",
+          423,
+          4.29
+        ],
+        [
+          "žemė",
+          409,
+          4.15
+        ],
+        [
+          "neįtikėtinti",
+          374,
+          3.79
+        ],
+        [
+          "pagalvoti",
+          349,
+          3.54
+        ],
+        [
+          "įsivaizduoji",
+          339,
+          3.44
+        ],
+        [
+          "diena",
+          323,
+          3.28
+        ],
+        [
+          "gyvūnas",
+          320,
+          3.25
+        ],
+        [
+          "žinojoti",
+          290,
+          2.94
+        ],
+        [
+          "nepatikėti",
+          284,
+          2.88
+        ],
+        [
+          "miestas",
+          269,
+          2.73
+        ],
+        [
+          "girdėjai",
+          260,
+          2.64
+        ]
+      ],
+      "anger": [
+        [
+          "žmogus",
+          726,
+          7.08
+        ],
+        [
+          "norėti",
+          634,
+          6.18
+        ],
+        [
+          "sakyti",
+          426,
+          4.15
+        ],
+        [
+          "darbas",
+          382,
+          3.72
+        ],
+        [
+          "kartas",
+          340,
+          3.31
+        ],
+        [
+          "gerai",
+          336,
+          3.27
+        ],
+        [
+          "matyti",
+          322,
+          3.14
+        ],
+        [
+          "žinoti",
+          309,
+          3.01
+        ],
+        [
+          "vaikas",
+          302,
+          2.94
+        ],
+        [
+          "galva",
+          281,
+          2.74
+        ],
+        [
+          "ranka",
+          281,
+          2.74
+        ],
+        [
+          "laikas",
+          276,
+          2.69
+        ],
+        [
+          "tikrai",
+          257,
+          2.5
+        ],
+        [
+          "atrodyti",
+          257,
+          2.5
+        ],
+        [
+          "niekada",
+          254,
+          2.48
+        ]
+      ],
+      "neutral": [
+        [
+          "miestas",
+          1171,
+          7.66
+        ],
+        [
+          "žmogus",
+          1063,
+          6.95
+        ],
+        [
+          "vilnius",
+          899,
+          5.88
+        ],
+        [
+          "metai",
+          774,
+          5.06
+        ],
+        [
+          "lietuva",
+          736,
+          4.81
+        ],
+        [
+          "sakyti",
+          710,
+          4.64
+        ],
+        [
+          "darbas",
+          673,
+          4.4
+        ],
+        [
+          "vieta",
+          576,
+          3.77
+        ],
+        [
+          "teatras",
+          567,
+          3.71
+        ],
+        [
+          "laikas",
+          544,
+          3.56
+        ],
+        [
+          "menas",
+          510,
+          3.34
+        ],
+        [
+          "gyvenimas",
+          507,
+          3.32
+        ],
+        [
+          "namas",
+          472,
+          3.09
+        ],
+        [
+          "metas",
+          450,
+          2.94
+        ],
+        [
+          "svarbus",
+          428,
+          2.8
+        ]
+      ]
+    },
+    "class_specific_lemmas": {
+      "joy": [
+        [
+          "sveikitn",
+          90,
+          5.24
+        ],
+        [
+          "kviečiame",
+          35,
+          5.24
+        ],
+        [
+          "indėlis",
+          35,
+          5.24
+        ],
+        [
+          "zarasų",
+          45,
+          5.24
+        ],
+        [
+          "atsidavimas",
+          127,
+          5.24
+        ],
+        [
+          "džiaukis",
+          38,
+          5.24
+        ],
+        [
+          "linksmai",
+          42,
+          5.24
+        ],
+        [
+          "praskaidrinti",
+          61,
+          5.24
+        ],
+        [
+          "renkuosi",
+          34,
+          5.24
+        ],
+        [
+          "rūpestingumas",
+          45,
+          5.24
+        ],
+        [
+          "nuoširdumas",
+          81,
+          5.24
+        ],
+        [
+          "palietė",
+          34,
+          5.24
+        ],
+        [
+          "užtikrintai",
+          35,
+          5.24
+        ],
+        [
+          "džiugesis",
+          35,
+          5.24
+        ],
+        [
+          "nepakartojamas",
+          35,
+          5.24
+        ]
+      ],
+      "sadness": [
+        [
+          "liūdni",
+          34,
+          5.44
+        ],
+        [
+          "vienatvė",
+          49,
+          5.44
+        ],
+        [
+          "nuojauta",
+          35,
+          5.44
+        ],
+        [
+          "nusiminis",
+          52,
+          5.44
+        ],
+        [
+          "liūdesis",
+          135,
+          5.44
+        ],
+        [
+          "sielvartas",
+          120,
+          5.44
+        ],
+        [
+          "liūdną",
+          59,
+          5.44
+        ],
+        [
+          "graudus",
+          35,
+          5.44
+        ],
+        [
+          "siaurukas",
+          35,
+          5.44
+        ],
+        [
+          "drebėti",
+          30,
+          5.44
+        ],
+        [
+          "plastikinis",
+          38,
+          5.44
+        ],
+        [
+          "vagonas",
+          40,
+          5.44
+        ],
+        [
+          "melancholija",
+          35,
+          5.44
+        ],
+        [
+          "graudžiai",
+          166,
+          5.44
+        ],
+        [
+          "stirnutė",
+          31,
+          5.44
+        ]
+      ],
+      "surprise": [
+        [
+          "skersmuo",
+          34,
+          5.74
+        ],
+        [
+          "meteoritas",
+          56,
+          5.74
+        ],
+        [
+          "brazilija",
+          35,
+          5.74
+        ],
+        [
+          "amazonė",
+          38,
+          5.74
+        ],
+        [
+          "indija",
+          68,
+          5.74
+        ],
+        [
+          "bulis",
+          45,
+          5.74
+        ],
+        [
+          "cheminis",
+          35,
+          5.74
+        ],
+        [
+          "rodyklė",
+          38,
+          5.74
+        ],
+        [
+          "paprika",
+          34,
+          5.74
+        ],
+        [
+          "basutė",
+          34,
+          5.74
+        ],
+        [
+          "žinoji",
+          35,
+          5.74
+        ],
+        [
+          "neįtikėti",
+          90,
+          5.74
+        ],
+        [
+          "baltutėlis",
+          35,
+          5.74
+        ],
+        [
+          "užgniaužia",
+          42,
+          5.74
+        ],
+        [
+          "australija",
+          34,
+          5.74
+        ]
+      ],
+      "anger": [
+        [
+          "baikit",
+          90,
+          5.52
+        ],
+        [
+          "skolingas",
+          45,
+          5.52
+        ],
+        [
+          "šuns",
+          37,
+          5.52
+        ],
+        [
+          "drįsti",
+          98,
+          5.52
+        ],
+        [
+          "niekšas",
+          33,
+          5.52
+        ],
+        [
+          "melagė",
+          32,
+          5.52
+        ],
+        [
+          "bjaurybė",
+          42,
+          5.52
+        ],
+        [
+          "gyvuly",
+          30,
+          5.52
+        ],
+        [
+          "bestija",
+          37,
+          5.52
+        ],
+        [
+          "nesiliausi",
+          40,
+          5.52
+        ],
+        [
+          "niekše",
+          30,
+          5.52
+        ],
+        [
+          "mulkis",
+          40,
+          5.52
+        ],
+        [
+          "nešdinkis",
+          52,
+          5.52
+        ],
+        [
+          "kvaily",
+          44,
+          5.52
+        ],
+        [
+          "rauti",
+          35,
+          5.52
+        ]
+      ],
+      "neutral": [
+        [
+          "sofija",
+          94,
+          3.7
+        ],
+        [
+          "vystyti",
+          40,
+          3.7
+        ],
+        [
+          "paupys",
+          40,
+          3.7
+        ],
+        [
+          "planavimas",
+          47,
+          3.7
+        ],
+        [
+          "aušrinis",
+          40,
+          3.7
+        ],
+        [
+          "ignalina",
+          88,
+          3.7
+        ],
+        [
+          "vizija",
+          51,
+          3.7
+        ],
+        [
+          "kuršis",
+          38,
+          3.7
+        ],
+        [
+          "kompozitorius",
+          52,
+          3.7
+        ],
+        [
+          "nida",
+          71,
+          3.7
+        ],
+        [
+          "ansamblis",
+          88,
+          3.7
+        ],
+        [
+          "erdvinis",
+          38,
+          3.7
+        ],
+        [
+          "solistas",
+          45,
+          3.7
+        ],
+        [
+          "genijus",
+          37,
+          3.7
+        ],
+        [
+          "dovilė",
+          62,
+          3.7
+        ]
+      ]
+    },
+    "top_overlap_jaccard": {
+      "joy-sadness": 0.2,
+      "joy-surprise": 0.11,
+      "joy-anger": 0.11,
+      "joy-neutral": 0.15,
+      "sadness-surprise": 0.15,
+      "sadness-anger": 0.2,
+      "sadness-neutral": 0.25,
+      "surprise-anger": 0.03,
+      "surprise-neutral": 0.11,
+      "anger-neutral": 0.15
+    },
+    "top_lemmas_shared_by_all_classes": [
+      "žmogus"
+    ]
+  },
+  "pos": {
+    "tags_by_frequency": [
+      "NOUN",
+      "VERB",
+      "PRON",
+      "ADJ",
+      "ADV",
+      "CCONJ",
+      "ADP",
+      "DET",
+      "PART",
+      "SCONJ",
+      "AUX",
+      "X",
+      "NUM",
+      "PROPN",
+      "SYM",
+      "PUNCT",
+      "INTJ",
+      "SPACE"
+    ],
+    "share_percent": {
+      "joy": {
+        "NOUN": 30.41,
+        "VERB": 18.31,
+        "PRON": 8.43,
+        "ADJ": 10.54,
+        "ADV": 6.53,
+        "CCONJ": 6.34,
+        "ADP": 4.5,
+        "DET": 4.59,
+        "PART": 3.58,
+        "SCONJ": 3.28,
+        "AUX": 1.62,
+        "X": 0.87,
+        "NUM": 0.5,
+        "PROPN": 0.39,
+        "SYM": 0.04,
+        "PUNCT": 0.03,
+        "INTJ": 0.02,
+        "SPACE": 0.01
+      },
+      "sadness": {
+        "NOUN": 25.67,
+        "VERB": 22.13,
+        "PRON": 9.56,
+        "ADJ": 7.32,
+        "ADV": 8.27,
+        "CCONJ": 5.43,
+        "ADP": 5.11,
+        "DET": 4.45,
+        "PART": 4.13,
+        "SCONJ": 4.2,
+        "AUX": 1.54,
+        "X": 1.31,
+        "NUM": 0.57,
+        "PROPN": 0.23,
+        "SYM": 0.04,
+        "PUNCT": 0.03,
+        "INTJ": 0.01,
+        "SPACE": 0.01
+      },
+      "surprise": {
+        "NOUN": 30.42,
+        "VERB": 19.5,
+        "PRON": 8.46,
+        "ADJ": 7.6,
+        "ADV": 6.4,
+        "CCONJ": 4.62,
+        "ADP": 4.62,
+        "DET": 3.97,
+        "PART": 3.66,
+        "SCONJ": 4.08,
+        "AUX": 1.96,
+        "X": 2.23,
+        "NUM": 1.64,
+        "PROPN": 0.65,
+        "SYM": 0.06,
+        "PUNCT": 0.07,
+        "INTJ": 0.04,
+        "SPACE": 0.01
+      },
+      "anger": {
+        "NOUN": 20.37,
+        "VERB": 22.87,
+        "PRON": 15.27,
+        "ADJ": 4.97,
+        "ADV": 8.96,
+        "CCONJ": 4.75,
+        "ADP": 4.76,
+        "DET": 4.68,
+        "PART": 5.53,
+        "SCONJ": 4.22,
+        "AUX": 0.89,
+        "X": 1.55,
+        "NUM": 0.57,
+        "PROPN": 0.36,
+        "SYM": 0.11,
+        "PUNCT": 0.09,
+        "INTJ": 0.04,
+        "SPACE": 0.02
+      },
+      "neutral": {
+        "NOUN": 33.64,
+        "VERB": 19.98,
+        "PRON": 5.6,
+        "ADJ": 8.25,
+        "ADV": 6.78,
+        "CCONJ": 4.92,
+        "ADP": 4.54,
+        "DET": 3.66,
+        "PART": 3.46,
+        "SCONJ": 3.01,
+        "AUX": 1.85,
+        "X": 1.48,
+        "NUM": 1.35,
+        "PROPN": 1.34,
+        "SYM": 0.1,
+        "PUNCT": 0.04,
+        "INTJ": 0.0,
+        "SPACE": 0.01
+      }
+    }
+  }
+}

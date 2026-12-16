@@ -1,0 +1,22 @@
+{
+  "spacy_model": "lt_core_news_lg",
+  "spacy_model_version": "3.8.0",
+  "pipes": [
+    "tok2vec",
+    "morphologizer",
+    "tagger",
+    "lemmatizer",
+    "attribute_ruler"
+  ],
+  "vector_table": [
+    500000,
+    300
+  ],
+  "texts": 134951,
+  "tokens": 978027,
+  "tokens_with_vector": 931699,
+  "token_vector_coverage": 0.9526,
+  "texts_without_any_vector": 336,
+  "stop_words_in_list": 1314,
+  "seconds": 97.0
+}
