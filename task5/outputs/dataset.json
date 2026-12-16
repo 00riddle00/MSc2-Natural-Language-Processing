@@ -1,0 +1,36 @@
+{
+  "metadata": "data/metadata.csv",
+  "samples_in_metadata": 349696,
+  "samples_per_emotion_in_metadata": {
+    "joy": 69642,
+    "sadness": 71401,
+    "surprise": 68103,
+    "anger": 72463,
+    "neutral": 68087
+  },
+  "unique_texts": 135214,
+  "multi_label_texts": 263,
+  "multi_label_label_counts": {
+    "2": 244,
+    "3": 14,
+    "4": 5
+  },
+  "samples_excluded_multi_label": 3548,
+  "samples_before_dedup": 346148,
+  "samples_after_dedup": 134951,
+  "duplicates_removed": 211197,
+  "class_counts": {
+    "joy": 24997,
+    "sadness": 26687,
+    "surprise": 24228,
+    "anger": 28057,
+    "neutral": 30982
+  },
+  "class_shares": {
+    "joy": 0.1852,
+    "sadness": 0.1978,
+    "surprise": 0.1795,
+    "anger": 0.2079,
+    "neutral": 0.2296
+  }
+}
