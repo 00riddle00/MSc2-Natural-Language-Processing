@@ -1,0 +1,9 @@
+{
+  "model": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+  "device": "cuda",
+  "texts": 134951,
+  "dimensions": 768,
+  "max_seq_length": 128,
+  "pooling": "mean",
+  "seconds": 98.9
+}
