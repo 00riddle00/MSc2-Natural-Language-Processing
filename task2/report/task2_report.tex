@@ -1,0 +1,379 @@
+% vim: set ft=tex tw=100 nu ai et ts=2 sts=2 sw=2:
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage[round]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% Python code in the appendix
+\lstdefinestyle{code}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!60!black},
+  commentstyle=\color{gray},
+  stringstyle=\color{green!40!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  showstringspaces=false,
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large Vilnius University\\Faculty of Mathematics and Informatics\\MSc Data Science\par}
+  \vspace{4cm}
+  {\large Natural Language and Speech Signal Processing\par}
+  \vspace{1cm}
+  {\LARGE\bfseries Laboratory Work No.~2\\[0.3cm] 10-Word Speech Recognition under Noise\par}
+  \vspace{3cm}
+  {\large
+    \begin{tabular}{rl}
+      Author:   & Tomas Giedraitis \\
+      Lecturer: & prof.\ Gražina Korvel \\
+    \end{tabular}\par}
+  \vfill
+  {\large Vilnius, 2026\par}
+\end{titlepage}
+
+\section{Introduction}
+
+This work builds a 10-word speech recogniser, a small convolutional neural network (CNN) on log-mel
+spectrograms trained on clean speech, and tests it on the same test recordings with white Gaussian
+noise and four real background noises at 30, 20, 10 and 0~dB SNR. The feature settings follow
+\citet{jurafsky2026} and \citet{virtanen2012}, the noise mixing follows \citet{virtanen2012}. The
+code (Python, librosa \citep{mcfee2015}, PyTorch \citep{paszke2019}) is listed in
+Appendix~\ref{app:code} and available at
+\url{https://github.com/00riddle00/MSc2-Natural-Language-Processing}.
+
+\section{Dataset}
+\label{sec:dataset}
+
+The recordings come from the Google Speech Commands dataset, version 0.02 \citep{warden2018}:
+one-second recordings of short English words by many speakers, stored as mono WAV files with 16-bit
+PCM samples at a sampling frequency of 16~kHz. The words \emph{yes, no, up, down, left, right, on,
+off, stop, go} were selected. This subset has 38{,}546 recordings by 2{,}492 speakers, 3{,}723 to
+4{,}044 per word, so it is close to balanced (Table~\ref{tab:words}). The recordings last at most
+1~s (mean 0.982~s); 3{,}571 are shorter, the shortest 0.299~s.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \caption{Number of recordings per word and set, and number of speakers per set.}
+  \label{tab:words}
+  \begin{tabular}{lrrrrrrrrrrrr}
+    \toprule
+    Set & yes & no & up & down & left & right & on & off & stop & go & Total & Speakers \\
+    \midrule
+    Training   & 3{,}228 & 3{,}130 & 2{,}948 & 3{,}134 & 3{,}037 & 3{,}019 & 3{,}086 & 2{,}970
+               & 3{,}111 & 3{,}106 & 30{,}769 & 2{,}008 \\
+    Validation & 397 & 406 & 350 & 377 & 352 & 363 & 363 & 373 & 350 & 372 & 3{,}703 & 245 \\
+    Test       & 419 & 405 & 425 & 406 & 412 & 396 & 396 & 402 & 411 & 402 & 4{,}074 & 239 \\
+    \midrule
+    Total      & 4{,}044 & 3{,}941 & 3{,}723 & 3{,}917 & 3{,}801 & 3{,}778 & 3{,}845 & 3{,}745
+               & 3{,}872 & 3{,}880 & 38{,}546 & 2{,}492 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Split.} Each file name begins with the speaker ID (e.g.\ \texttt{03401e93}). The
+dataset's lists of validation and test files, \texttt{validation\_list.txt} and
+\texttt{testing\_list.txt}, assign recordings to the validation and test sets by a hash of the
+speaker ID, so all recordings of a speaker fall into one set; the rest form the training set
+(79.8\%, 9.6\% and 10.6\% of the recordings). The script \texttt{prepare\_data.py} checks that no
+speaker appears in two sets (0 shared speakers for each pair of sets) and every word is in every
+set. The validation set is used only to choose the training epoch whose weights are kept.
+
+\section{Feature Extraction}
+\label{sec:features}
+
+Each recording is represented by a log-mel spectrogram. It shows how the energy is distributed over
+frequency and time, which is where the words differ: vowel formants, the noise of fricatives, the
+bursts of plosives. The mel filter bank mimics the frequency sensitivity of human hearing (narrow
+bands at low, wide bands at high frequencies) and the logarithm mimics the perception of loudness
+\citep[\S2.4.1]{virtanen2012}. Unlike MFCCs, the log-mel spectrogram keeps frequency as an image
+axis, on which the CNN's local filters can work.
+
+Each recording is checked to be sampled at 16~kHz and zero-padded at the end to exactly 1~s
+(16{,}000 samples). It is split into frames of 25~ms shifted by 10~ms, each frame is multiplied by a
+Hamming window, and its power spectrum $|X[k]|^2$ is computed with the FFT; these are the typical
+settings for speech recognition \citep[\S2.4.1]{virtanen2012}, and \citet[\S15.5]{jurafsky2026} name
+the Hamming window as the more common one for acoustic features. Triangular mel filters sum the
+power into bands, which are converted to dB with a floor of $10^{-10}$ ($-100$~dB, digital silence).
+\citet[\S15.5]{jurafsky2026} give ``80 or 128'' mel channels; 80 were used, because with a 512-point
+FFT several of the lowest of 128 filters would cover a single FFT bin. The frames are centred, so a
+1~s clip gives $1 + 16{,}000/160 = 101$ frames, and each recording becomes an $80 \times 101$
+matrix; the training, validation and test sets have the shapes $30{,}769 \times 80 \times 101$,
+$3{,}703 \times 80 \times 101$ and $4{,}074 \times 80 \times 101$. The same function processes all
+recordings, clean or noisy (Table~\ref{tab:features}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Feature extraction parameters.}
+  \label{tab:features}
+  \begin{tabular}{llll}
+    \toprule
+    Sampling frequency    & 16{,}000~Hz                  & Window function & Hamming \\
+    Signal length         & 1~s, zero-padded at the end  & FFT size        & 512 (31.25~Hz bins) \\
+    Frame (window) length & 400 samples (25~ms)          & Mel filters     & 80, 0-8{,}000~Hz \\
+    Frame shift (hop)     & 160 samples (10~ms)          & Feature size    & $80 \times 101$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In Figure~\ref{fig:features}, the vowel of \emph{yes} (about 0.42-0.63~s) has its strongest energy
+below 1~kHz and further bands at 2-4~kHz, and the final /s/ (about 0.63-0.9~s) is a noise-like
+sound with energy mainly above 2~kHz. \emph{No} consists only of voiced sounds, strongest below
+about 1.5~kHz, with no such high-frequency part. The words thus differ in which bands carry energy
+and when, and this pattern is what the classifier learns. The dark stripe near 0.33~s in \emph{no}
+is exact digital silence in the recording, shown at the $-100$~dB floor.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{plots/feature_example.pdf}
+  \caption{Waveforms and log-mel spectrograms of \emph{yes} and \emph{no} (test speaker
+    \texttt{03401e93}).}
+  \label{fig:features}
+\end{figure}
+
+\section{Model and Training}
+\label{sec:model}
+
+The model is a small 2-D CNN with the spectrogram as a one-channel image (Table~\ref{tab:model}):
+three blocks of a $3 \times 3$ convolution (padding 1), ReLU and $2 \times 2$ max pooling, then a
+fully connected layer of 128 ReLU units and an output layer of 10 units, with dropout of 0.3 before
+each fully connected layer. The output layer gives one score per word; the softmax is part of the
+cross-entropy loss.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Architecture of the CNN (number of filters in brackets; 1{,}007{,}754 trainable
+    parameters).}
+  \label{tab:model}
+  \begin{tabular}{llr}
+    \toprule
+    Layer & Output shape & Parameters \\
+    \midrule
+    Input (standardised log-mel)             & $1 \times 80 \times 101$ & -- \\
+    Conv $3 \times 3$ (16), ReLU; pool $2 \times 2$ & $16 \times 40 \times 50$ & 160 \\
+    Conv $3 \times 3$ (32), ReLU; pool $2 \times 2$ & $32 \times 20 \times 25$ & 4{,}640 \\
+    Conv $3 \times 3$ (64), ReLU; pool $2 \times 2$ & $64 \times 10 \times 12$ & 18{,}496 \\
+    Flatten, dropout 0.3                     & 7{,}680                  & -- \\
+    Fully connected, ReLU; dropout 0.3       & 128                      & 983{,}168 \\
+    Fully connected (output)                 & 10                       & 1{,}290 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The model was trained on the clean training set only, with the cross-entropy loss, the Adam
+optimiser \citep{kingma2015} with a learning rate of $10^{-3}$, batch size 64, 20 epochs and random
+seed 451 (63.9~s on an NVIDIA GeForce RTX 3060). The features were standardised with the mean and
+standard deviation of the training features ($-51.7$ and 22.9~dB). After each epoch the model was
+evaluated on the validation set, and the weights of the epoch with the highest validation accuracy
+were kept: epoch 13, with 93.65\% (training accuracy 94.66\%). The validation loss was lowest at
+that epoch (0.206) and then rose slightly (0.21-0.24) while the training loss kept falling, so
+keeping the best epoch avoids the beginning overfitting; as the task asks for a fixed baseline, the
+model was not tuned further. The test set (4{,}074 recordings, 239 speakers) shares no speaker with
+the training set.
+
+\section{Testing under Noise}
+\label{sec:testing}
+
+The trained model classified the 4{,}074 test recordings clean and with five noise types at 30, 20,
+10 and 0~dB SNR, always the same recordings; the training data was not changed. The synthetic noise
+is white Gaussian noise (independent standard normal samples), which has equal power at all
+frequencies and a constant level. The real noises are the dataset's recordings \emph{doing the
+dishes}, \emph{dude miaowing}, \emph{exercise bike} and \emph{running tap} (16~kHz, 1-1.5~min each);
+its \texttt{white\_noise.wav} and \texttt{pink\_noise.wav} are synthetic and were not used.
+Table~\ref{tab:noises} shows how the real noises differ in spectrum and in how much their level
+varies over time.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{The real noises: share of the total power in each frequency band and level spread (90th
+    minus 10th percentile of the power of 100~ms frames).}
+  \label{tab:noises}
+  \begin{tabular}{lrrrrr}
+    \toprule
+                     & \multicolumn{4}{c}{Power share (\%)} & Level spread \\
+    \cmidrule(lr){2-5}
+    Noise            & 0-0.5~kHz & 0.5-2~kHz & 2-4~kHz & 4-8~kHz & (dB) \\
+    \midrule
+    doing the dishes & 15.5 & 54.0 & 11.9 & 18.6 & 9.5 \\
+    dude miaowing    & 26.7 & 12.5 & 29.0 & 31.8 & 11.3 \\
+    exercise bike    & 37.0 & 20.7 & 13.3 & 28.9 & 2.6 \\
+    running tap      & 6.0  & 9.6  & 29.3 & 55.1 & 1.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+For each test recording and noise type, one random 1~s noise segment (fixed seed) was used at all
+four SNRs, so these conditions differ only in the noise level. The noise is additive, as in the
+usual model of noisy speech, $y = s + g\,n$ \citep[\S3.3.2]{virtanen2012}. The SNR is the ratio of
+the speech and noise powers in dB, $\mathrm{SNR} = 10 \log_{10} (P_s / P_n)$ with $P = \frac{1}{N}
+\sum_t x[t]^2$ over the whole clip ($N = 16{,}000$); \citet[Eq.~3.10]{virtanen2012} define it with
+sums instead of means, which gives the same ratio. The noise is scaled by $g = \sqrt{P_s / (P_n \,
+10^{\mathrm{SNR}/10})}$; the achieved SNR differed from the target by at most $3.1 \cdot
+10^{-6}$~dB. The noisy recording then goes through the same feature extraction and standardisation.
+As $P_s$ includes the silence around the word, the SNR during the word is higher than the nominal
+one, equally for all noise types. In Figure~\ref{fig:noisy}, noise at 10~dB raises the background
+from below $-80$ to about $-40$~dB: the loud vowel of \emph{yes} stays visible, but the final /s/,
+no stronger than the noise, is almost hidden.
+
+\begin{figure}[!tb]
+  \centering
+  \includegraphics[width=\textwidth]{plots/noisy_example.pdf}
+  \caption{\emph{Yes} (Figure~\ref{fig:features}) clean and with white Gaussian and running-tap
+    noise at 10~dB SNR: waveforms and log-mel spectrograms.}
+  \label{fig:noisy}
+\end{figure}
+
+\section{Results}
+
+\begin{figure}[!tb]
+  \centering
+  \begin{minipage}[c]{0.47\textwidth}
+    \centering
+    \small
+    \captionof{table}{Test accuracy (\%); clean speech: 93.42\%. The last row pools the four real
+      noises.}
+    \label{tab:accuracy}
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrrr}
+      \toprule
+      Noise              & 30~dB & 20~dB & 10~dB & 0~dB \\
+      \midrule
+      white Gaussian     & 91.83 & 88.66 & 77.20 & 47.45 \\
+      doing the dishes   & 92.37 & 90.30 & 79.53 & 40.97 \\
+      dude miaowing      & 91.83 & 88.51 & 77.44 & 52.58 \\
+      exercise bike      & 91.97 & 89.22 & 77.32 & 42.88 \\
+      running tap        & 91.56 & 88.76 & 79.28 & 50.88 \\
+      \midrule
+      real noise, pooled & 91.93 & 89.20 & 78.39 & 46.83 \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.5\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{plots/accuracy_vs_snr.pdf}
+    \caption{Test accuracy versus SNR; the dashed line is the clean accuracy.}
+    \label{fig:accuracy}
+  \end{minipage}
+\end{figure}
+
+\paragraph{SNR.} The clean test accuracy is 93.42\% (Table~\ref{tab:accuracy},
+Figure~\ref{fig:accuracy}). Accuracy falls at every SNR step, and the fall accelerates: 1.1-1.9
+percentage points at 30~dB, 3.1-4.9 at 20~dB, 13.9-16.2 at 10~dB, and another 25-39 points from 10
+to 0~dB, to 41-53\%, still well above the chance level of 10\%. This is the expected behaviour of a
+recogniser trained on clean speech \citep[\S3.4]{virtanen2012}: the noisy test features differ from
+the clean training features more and more as the SNR falls (data mismatch), and the noise, being
+unrelated to the words, also hides part of what distinguishes them.
+
+\paragraph{Noise type.} Down to 10~dB the noise types differ by at most 2.3 points. At 0~dB the
+differences grow: the accuracy ranges from 41.0\% (dishes) and 42.9\% (bike) through 47.5\% (white)
+to 50.9\% (tap) and 52.6\% (miaowing). The two most harmful noises have most of their power below
+2~kHz (69.5\% and 57.7\%, Table~\ref{tab:noises}), where the vowels carry the strongest energy
+(Figure~\ref{fig:features}); the two least harmful have most of it above 2~kHz (84.4\% and 60.8\%),
+so the vowels stay less masked. The level variation shows no consistent link: the dishes and
+miaowing noises vary most but lie at opposite ends. In a preliminary run with 40 mel bands and a
+Hann window the order at 0~dB was different, so the ranking of the noise types depends on the model
+and should be read with caution. Synthetic white noise lies within or at the edge of the range of
+the real noises at every SNR.
+
+\paragraph{Word identity.} On clean speech the words range from 87.44\% (\emph{down}) to 97.57\%
+(\emph{stop}); under noise the differences become large (Figure~\ref{fig:perword}). At 0~dB,
+depending on the noise type, \emph{off} keeps 48-94\%, \emph{go} 69-76\% and \emph{yes} 52-79\%,
+while \emph{up} falls to 16-24\%, \emph{left} to 23-42\% and \emph{no} to 29-42\%. The high accuracy
+of \emph{go} and \emph{off} comes partly from the model assigning other words to them: with white
+noise at 0~dB, \emph{go} is predicted for 30.3\% and \emph{off} for 25.5\% of all test recordings
+(10.4\% and 10.1\% on clean speech), and only 23.8\% and 29.1\% of these predictions are correct.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{plots/per_word.pdf}
+  \caption{Accuracy (\%) of each word in each condition (noise type and SNR in dB).}
+  \label{fig:perword}
+\end{figure}
+
+\begin{sloppypar}
+\paragraph{Confusions.} On clean speech the most frequent confusions are between words with similar
+sounds (Figure~\ref{fig:confusion}): \emph{go} $\to$ \emph{no} (31 of 402, 7.7\%), \emph{down} $\to$
+\emph{go} (21), \emph{down} $\to$ \emph{no} (17), \emph{on} $\to$ \emph{off} (16) and \emph{no}
+$\to$ \emph{go} (14); \emph{no} and \emph{go} differ only in the first consonant, \emph{on} and
+\emph{off} only in the last. Under noise the errors are instead drawn towards a few words: at 0~dB,
+\emph{go} is predicted for 38.8\%, 31.8\% and 30.3\% of the recordings with dishes, bike and white
+noise, \emph{off} for 32.1\% with tap noise, and with miaowing \emph{off}, \emph{go} and \emph{stop}
+each take 19-21\%. The most frequent confusion at 10 and 0~dB is \emph{up} $\to$ \emph{off} for
+every noise except dishes (240 of 425 with white noise at 0~dB), where it is \emph{no} $\to$
+\emph{go} (194 of 405 at 0~dB). Once the noise masks the weak consonants, such as the final /p/ of
+\emph{up}, the word is decided by what remains. \emph{Off} ends in the voiceless fricative /f/, an
+aperiodic, noise-like sound, so added noise resembles its ending; it attracts most errors with the
+tap noise, which like the fricatives has most of its power above 2~kHz. \emph{Go} and \emph{no}
+share their vowel, and with the first consonant masked the model chooses \emph{go}; it attracts most
+errors with the dishes noise, which has most of its power in the vowel range of 0.5-2~kHz.
+\end{sloppypar}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{plots/confusion.pdf}
+  \caption{Confusion matrices (\% of each true word): clean speech, white Gaussian noise at 0~dB and
+    the four real noises pooled at 0~dB.}
+  \label{fig:confusion}
+\end{figure}
+
+\section{Conclusions}
+
+The CNN, with features set as in \citet{jurafsky2026} and \citet{virtanen2012}, recognises the 10
+words of 239 unseen speakers with 93.42\% accuracy on clean speech. Its accuracy falls with the SNR
+at an increasing rate, to 41-53\% at 0~dB, as expected for a recogniser trained on clean speech. The
+noise type matters little down to 10~dB; at 0~dB noise concentrated below 2~kHz, where the vowels
+are, was the most harmful in this run, but the ranking is not stable across model settings. On clean
+speech the confusions are between similar words such as \emph{go} and \emph{no}; under noise the
+errors collapse onto a few words (\emph{go}, \emph{off}), and \emph{up}, \emph{left} and \emph{no}
+suffer most.
+
+\section*{Declaration on the Use of Artificial Intelligence}
+
+The code and a first draft of this report were prepared with the help of Claude (Anthropic), an AI
+assistant. The author ran all experiments, checked the results and edited the text, and takes full
+responsibility for the content of the report.
+
+\bibliographystyle{plainnat}
+\bibliography{bibliography}
+
+\clearpage
+\appendix
+
+\section{Code}
+\label{app:code}
+
+\subsection*{\texttt{prepare\_data.py}}
+\lstinputlisting[style=code]{prepare_data.py}
+
+\subsection*{\texttt{features.py}}
+\lstinputlisting[style=code]{features.py}
+
+\subsection*{\texttt{train.py}}
+\lstinputlisting[style=code]{train.py}
+
+\subsection*{\texttt{evaluate.py}}
+\lstinputlisting[style=code]{evaluate.py}
+
+\end{document}
