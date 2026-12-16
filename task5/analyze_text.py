@@ -49,7 +49,7 @@ INK, INK_2, GRID = "#191919", "#666666", "#e7e7e7"
 TOP_N = 15  # most frequent lemmas per class
 SPECIFIC_MIN_COUNT = 30  # minimum class count for the class-specific lemmas
 POS_SHOWN = 12  # most frequent POS tags in the figure; the rest are "other"
-# Stop-word removal. spaCy's Lithuanian list (1,314 words) is mostly pronoun
+# Stop-word removal. spaCy's Lithuanian list (1,314 words) has many pronoun
 # forms and interjections; it lacks the most frequent function words of this
 # corpus (yra, čia, labai, daug, ...). So a token is kept only if (1) neither
 # its form nor its lemma is in spaCy's list, (2) its POS tag is a content
