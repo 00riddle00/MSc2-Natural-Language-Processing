@@ -1,0 +1,25 @@
+{
+  "input_shape": [
+    1,
+    80,
+    101
+  ],
+  "trainable_parameters": 1007754,
+  "loss": "cross-entropy",
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "batch_size": 64,
+  "epochs": 20,
+  "dropout": 0.3,
+  "seed": 451,
+  "standardization": {
+    "mean_db": -51.682,
+    "std_db": 22.867
+  },
+  "train_recordings": 30769,
+  "val_recordings": 3703,
+  "best_epoch": 13,
+  "best_val_acc": 0.9365379422090198,
+  "training_time_s": 63.9,
+  "device": "cuda"
+}
