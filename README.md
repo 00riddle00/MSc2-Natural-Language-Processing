@@ -21,10 +21,10 @@ are preparatory exercises.
 | Task | Topic                                        | Graded | Folder             |
 | ---- | -------------------------------------------- | ------ | ------------------ |
 | 1    | Introduction to digital speech processing    | No     | -                  |
-| 2    | 10-word speech recognition under noise (CNN) | Yes    | planned            |
+| 2    | 10-word speech recognition under noise (CNN) | Yes    | [`task2/`](task2/) |
 | 3    | Speech synthesis with YourTTS                | Yes    | [`task3/`](task3/) |
 | 4    | Introduction to text processing with spaCy   | No     | -                  |
-| 5    | Emotion classification of Lithuanian texts   | Yes    | planned            |
+| 5    | Emotion classification of Lithuanian texts   | Yes    | [`task5/`](task5/) |
 | 6    | Character-based text generation with an LSTM | Yes    | [`task6/`](task6/) |
 
 ## System prerequisites
