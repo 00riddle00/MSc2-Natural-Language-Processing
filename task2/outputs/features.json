@@ -1,0 +1,56 @@
+{
+  "representation": "log-mel spectrogram (dB)",
+  "sampling_rate_hz": 16000,
+  "clip_length_samples": 16000,
+  "padding": "zeros at the end, to 1 s",
+  "frame_length_samples": 400,
+  "frame_length_ms": 25.0,
+  "hop_length_samples": 160,
+  "hop_length_ms": 10.0,
+  "window": "hamming",
+  "n_fft": 512,
+  "frequency_resolution_hz": 31.25,
+  "n_mels": 80,
+  "f_min_hz": 0.0,
+  "f_max_hz": 8000.0,
+  "power_floor_db": -100.0,
+  "feature_shape": [
+    80,
+    101
+  ],
+  "dataset_shapes": {
+    "train": [
+      30769,
+      80,
+      101
+    ],
+    "val": [
+      3703,
+      80,
+      101
+    ],
+    "test": [
+      4074,
+      80,
+      101
+    ]
+  },
+  "words": [
+    "yes",
+    "no",
+    "up",
+    "down",
+    "left",
+    "right",
+    "on",
+    "off",
+    "stop",
+    "go"
+  ],
+  "example_speaker": "03401e93",
+  "example_files": [
+    "yes/03401e93_nohash_0.wav",
+    "no/03401e93_nohash_0.wav"
+  ],
+  "extraction_time_s": 320.9
+}
