@@ -28,6 +28,8 @@ import numpy as np
 import torch
 from torch import nn
 
+from features import N_MELS
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -46,9 +48,9 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # 1. Model
 # ---------------------------------------------------------------------------
 class SpeechCNN(nn.Module):
-    """2-D CNN: (batch, 1, 40 mel bands, 101 frames) -> 10 word scores."""
+    """2-D CNN: (batch, 1, 80 mel bands, 101 frames) -> 10 word scores."""
 
-    def __init__(self, n_classes=10, n_mels=40, n_frames=101):
+    def __init__(self, n_classes=10, n_mels=N_MELS, n_frames=101):
         super().__init__()
 
         def block(c_in, c_out):
@@ -59,7 +61,7 @@ class SpeechCNN(nn.Module):
             )
 
         self.features = nn.Sequential(block(1, 16), block(16, 32), block(32, 64))
-        # Each max pooling halves both axes (rounding down): 40x101 -> 5x12.
+        # Each max pooling halves both axes (rounding down): 80x101 -> 10x12.
         flat = 64 * (n_mels // 8) * (n_frames // 8)
         self.classifier = nn.Sequential(
             nn.Flatten(),
@@ -161,15 +163,13 @@ def main():
     for epoch in range(1, args.epochs + 1):
         train_loss, train_acc = run_epoch(model, train_loader, loss_fn, optimizer)
         val_loss, val_acc = run_epoch(model, val_loader, loss_fn)
-        history.append(
-            {
-                "epoch": epoch,
-                "train_loss": round(train_loss, 4),
-                "train_acc": round(train_acc, 4),
-                "val_loss": round(val_loss, 4),
-                "val_acc": round(val_acc, 4),
-            }
-        )
+        history.append({
+            "epoch": epoch,
+            "train_loss": round(train_loss, 4),
+            "train_acc": round(train_acc, 4),
+            "val_loss": round(val_loss, 4),
+            "val_acc": round(val_acc, 4),
+        })
         if val_acc > best_acc:
             best_acc, best_epoch = val_acc, epoch
             torch.save(

@@ -34,8 +34,11 @@ CLIP_SAMPLES = SR  # 1 s; shorter recordings are zero-padded at the end
 WIN_LENGTH = 400  # 25 ms frame (window) length
 HOP_LENGTH = 160  # 10 ms frame shift, 15 ms (60 %) overlap
 N_FFT = 512  # FFT size: next power of 2 above the frame; frames zero-padded
-WINDOW = "hann"
-N_MELS = 40  # triangular mel filters between 0 Hz and the Nyquist frequency
+WINDOW = "hamming"  # usual for acoustic features (Jurafsky & Martin)
+# Triangular mel filters between 0 Hz and the Nyquist frequency. 80 as in
+# Jurafsky & Martin (80 or 128); with N_FFT = 512, 128 filters would leave
+# the lowest ones a single FFT bin each.
+N_MELS = 80
 F_MIN, F_MAX = 0.0, SR / 2
 AMIN = 1e-10  # power floor before the log: digital silence gives -100 dB
 
@@ -63,9 +66,9 @@ def load_clip(path):
 # 2. Log-mel spectrogram
 # ---------------------------------------------------------------------------
 def log_mel(x):
-    """Log-mel spectrogram in dB, shape (N_MELS, frames) = (40, 101).
+    """Log-mel spectrogram in dB, shape (N_MELS, frames) = (80, 101).
 
-    Steps: frames of WIN_LENGTH samples every HOP_LENGTH samples, Hann window,
+    Steps: frames of WIN_LENGTH samples every HOP_LENGTH samples, Hamming window,
     FFT of size N_FFT, power spectrum |X[k]|^2, N_MELS triangular mel filters,
     10*log10. The frames are centred (librosa pads N_FFT/2 zeros at both ends),
     so a 1 s clip gives 1 + 16000/160 = 101 frames.
