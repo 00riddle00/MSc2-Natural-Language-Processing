@@ -65,8 +65,8 @@ Python, listed in Appendix~\ref{app:code} and available at
 \section{Dataset}
 \label{sec:dataset}
 
-The corpus metadata file lists 349{,}696 recordings, each with its transcription; the emotion
-is given by the folder of the recording (joy, sadness, surprise, anger, neutral). Many speakers read
+The corpus metadata file lists 349{,}696 recordings, each with its transcription; the emotion is
+given by the folder of the recording (joy, sadness, surprise, anger, neutral). Many speakers read
 the same sentences: a third of the texts occur more than once, one of them 745 times. 263 texts were
 read with more than one emotion (244 with two, 14 with three and 5 with four emotions; for example,
 ``laba diena'' or ``kita vertus''). Their emotion is not a property of the text, so these texts and
@@ -114,12 +114,13 @@ Text length alone therefore cannot distinguish the emotions.
 \end{figure}
 
 \paragraph{Vocabulary.} Words were lemmatised, and stop words were removed. spaCy's Lithuanian
-stop-word list (1{,}314 words) consists mostly of pronoun forms and interjections and misses the
-most frequent function words of the corpus (\emph{yra}, \emph{čia}, \emph{labai}, \emph{daug}); with
-it alone, the lemma \emph{būti} (to be) topped every class. Therefore only content parts of speech
-(nouns, proper nouns, verbs, adjectives, adverbs and interjections) were kept, and 16 frequent
-auxiliary and modal verbs and function adverbs were added to the stop list. Table~\ref{tab:words}
-lists the most frequent lemmas, and Figure~\ref{fig:wordclouds} shows them as word clouds.
+stop-word list (1{,}314 words) contains many pronoun forms and interjections but misses the most
+frequent function words of the corpus (\emph{yra}, \emph{čia}, \emph{labai}, \emph{daug}); with it
+alone, the lemma \emph{būti} (to be) was first or second in every class. Therefore only content
+parts of speech (nouns, proper nouns, verbs, adjectives, adverbs and interjections) were kept, and
+16 frequent auxiliary and modal verbs and function adverbs were added to the stop list.
+Table~\ref{tab:words} lists the most frequent lemmas, and Figure~\ref{fig:wordclouds} shows them as
+word clouds.
 
 \begin{table}[htbp]
   \centering
@@ -156,8 +157,8 @@ lists the most frequent lemmas, and Figure~\ref{fig:wordclouds} shows them as wo
 
 The classes share much of their general vocabulary: \emph{žmogus} (person) is among the six most
 frequent lemmas of every class, and \emph{metai}, \emph{diena} and \emph{gyvenimas} appear in most
-of them. The top-15 lists of two classes overlap little, however (Jaccard index 0.03-0.25), and
-each class has its own characteristic words. Joy and sadness are named directly (\emph{džiaugsmas},
+of them. The top-15 lists of two classes overlap little, however (Jaccard index 0.03-0.25), and each
+class has its own characteristic words. Joy and sadness are named directly (\emph{džiaugsmas},
 \emph{laimė}; \emph{liūdnas}, \emph{liūdesys}); surprise texts express disbelief (\emph{patikėti},
 \emph{neįtikėtinas}, \emph{įsivaizduoji}) and report curious facts; anger texts are about what
 somebody wants, says or does, and their most class-specific words are insults and commands
@@ -165,12 +166,12 @@ somebody wants, says or does, and their most class-specific words are insults an
 (\emph{miestas}, \emph{Vilnius}, \emph{Lietuva}, \emph{teatras}). The lemmatiser makes some errors
 (lemma accuracy of the model 0.86), but they do not change this picture.
 
-\paragraph{Parts of speech.} The POS distributions show the largest differences in anger and
-neutral (Figure~\ref{fig:pos}). Anger texts contain far more pronouns (15.3\% of tokens, against
-5.6--9.6\% in the other classes; the speaker addresses someone: \emph{tu}, \emph{tave}) and
-particles, and the fewest nouns (20.4\%) and adjectives (5.0\%). Neutral texts are the most nominal
-(33.6\% nouns), joy texts have the most adjectives (10.5\%), and sadness and anger use more verbs
-and adverbs than the other classes.
+\paragraph{Parts of speech.} The POS distributions show the largest differences in anger and neutral
+(Figure~\ref{fig:pos}). Anger texts contain far more pronouns (15.3\% of tokens, against 5.6--9.6\%
+in the other classes; the speaker addresses someone: \emph{tu}, \emph{tave}) and particles, and the
+fewest nouns (20.4\%) and adjectives (5.0\%). Neutral texts are the most nominal (33.6\% nouns), joy
+texts have the most adjectives (10.5\%), and sadness and anger use more verbs and adverbs than the
+other classes.
 
 \begin{figure}[htbp]
   \centering
@@ -185,8 +186,8 @@ and adverbs than the other classes.
 
 The dataset was split once into a training set (80\%, 107{,}960 texts) and a test set (20\%,
 26{,}991 texts) by stratified sampling, so that both keep the class proportions. All three
-representations and classifiers use this split. Each representation turns a text into a
-fixed-length vector (Table~\ref{tab:representations}):
+representations and classifiers use this split. Each representation turns a text into a fixed-length
+vector (Table~\ref{tab:representations}):
 
 \begin{itemize}
   \item \textbf{TF-IDF (frequency-based).} Lemma unigrams and bigrams occurring in at least two
@@ -230,13 +231,8 @@ were standardised with means and variances from the training set.
   \end{tabular}
 \end{table}
 
-The representations differ in kind. TF-IDF is very high-dimensional and sparse: a text of about seven
-words activates only a dozen of its 111{,}172 columns, and the columns are unrelated, so
-\emph{džiaugsmas} and \emph{laimė} (joy, happiness) are as different as any two words. The two
-embeddings are dense and low-dimensional, and similar words or sentences get similar vectors.
-fastText captures the meaning of single words but loses word order and context by averaging, and one
-emotion word is diluted in a longer sentence. Sentence-BERT encodes the whole sentence with
-self-attention, so word order, negation and context are part of the vector.
+In TF-IDF, \emph{džiaugsmas} and \emph{laimė} (joy, happiness) are unrelated columns; the dense
+embeddings give similar words or sentences similar vectors, fastText without word order and context.
 
 \section{Emotion Classification}
 \label{sec:classification}
@@ -246,26 +242,25 @@ representation with an L2 penalty. Its strength $\alpha$ was chosen from $\{0.00
 100\}$ by stratified 3-fold cross-validation on the training set (macro F1), with the vectoriser and
 the scaler refitted inside every fold. The selected values were $\alpha = 0.1$ for TF-IDF, 10 for
 fastText and 0.001 for Sentence-BERT; for the two embeddings the cross-validation F1 changed by less
-than 0.002 across the whole grid, so regularisation hardly matters there. The test set was used once,
-for the results in Table~\ref{tab:results} and Figure~\ref{fig:confusion}. Precision, recall and F1
-are macro averages, so every emotion counts equally.
+than 0.002 across the whole grid, so regularisation hardly matters there. The test set was used
+once, for the results in Table~\ref{tab:results} and Figure~\ref{fig:confusion}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Test-set results (26{,}991 texts). The last column is the accuracy on the 590 test texts
-    without a similar training text (cosine similarity below 0.5, see text).}
+  \caption{Test-set results (26{,}991 texts); precision, recall and F1 are macro averages. The last
+    column is the accuracy on the 590 test texts without a similar training text (see text).}
   \label{tab:results}
   \small
   \begin{tabular}{lrrrrr}
     \toprule
-    Model                                   & Accuracy & Precision & Recall & F1     & Unseen acc. \\
+    Model                                & Accuracy & Precision & Recall & F1 & Unseen acc. \\
     \midrule
-    Majority class (neutral)                & 0.230    & 0.046     & 0.200  & 0.075  & 0.329       \\
-    Label of the nearest training text      & 0.954    & --        & --     & 0.953  & 0.576       \\
-    TF-IDF + logistic regression            & \textbf{0.931} & \textbf{0.931} & \textbf{0.930}
-                                            & \textbf{0.930} & \textbf{0.631}                       \\
-    fastText + logistic regression          & 0.626    & 0.626     & 0.622  & 0.622  & 0.539       \\
-    Sentence-BERT + logistic regression     & 0.675    & 0.675     & 0.671  & 0.672  & 0.559       \\
+    Majority class (neutral)             & 0.230 & 0.046 & 0.200 & 0.075 & 0.329 \\
+    Label of the nearest training text   & 0.954 & -- & -- & 0.953 & 0.576 \\
+    TF-IDF + logistic regression         & \textbf{0.931} & \textbf{0.931} & \textbf{0.930}
+                                         & \textbf{0.930} & \textbf{0.631} \\
+    fastText + logistic regression       & 0.626 & 0.626 & 0.622 & 0.622 & 0.539 \\
+    Sentence-BERT + logistic regression  & 0.675 & 0.675 & 0.671 & 0.672 & 0.559 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -279,54 +274,49 @@ are macro averages, so every emotion counts equally.
 \end{figure}
 
 \paragraph{Which representation performs best.} TF-IDF is far ahead: 0.931 accuracy against 0.675
-for Sentence-BERT and 0.626 for fastText, all well above the majority baseline (0.230). Such a high
-score from word counts called for a check. The EMO texts are phrases of a limited set of source
-sentences read by many speakers, and the transcriptions of one sentence differ by a word or end at a
-different point (\emph{ar girdėjai kad pagonių laikais \ldots} and \emph{ar girdėjai kaip pagonių
-laikais \ldots}), so exact duplicate removal leaves variants of the same sentence on both sides of
-the split. For every test text, the most similar training text was found (cosine similarity of word
-TF-IDF vectors): 66.6\% of the test texts have a training text with similarity 0.8 or more, and simply
-copying the label of the most similar training text gives 0.954 accuracy, more than any classifier.
-The random test set therefore mostly measures recognition of known sentences, which is the situation
-\citet{kochmar2022} describes as testing on data from the same source (a ``pretest'' set): word
-features also learn the topics of the training texts, and generalisation shows only on data from
-another source. As such a source, the 590 test texts without any training text of similarity 0.5 or
-more were evaluated separately (last column of Table~\ref{tab:results}). On them TF-IDF drops to
-0.631, Sentence-BERT to 0.559 and fastText to 0.539, still clearly above the majority baseline of this
-subset (0.329). TF-IDF remains the best, but its lead shrinks from 26 to 7 points: on new sentences it
-relies on explicit emotion words (\emph{liūdnas}, \emph{niekšas}), which logistic regression can
-weight individually, while averaged fastText vectors dilute them and the frozen Sentence-BERT vectors
-were trained to encode paraphrase similarity rather than emotion. The subset is small, so its
-accuracies are uncertain by about $\pm$4 points.
+for Sentence-BERT and 0.626 for fastText, all well above the majority baseline (0.230). The EMO
+texts are phrases of a limited set of source sentences read by many speakers, and the transcriptions
+of one sentence differ by a word or end at a different point (\emph{ar girdėjai kad pagonių laikais
+lietuviai}, \emph{ar girdėjai kaip pagonių laikais \ldots}), so exact duplicate removal leaves
+variants of one sentence on both sides of the split. For 66.6\% of the test texts, a training text
+has a cosine similarity of 0.8 or more (word TF-IDF vectors), and copying the label of the most
+similar training text gives 0.954 accuracy, more than any classifier. The test set therefore mostly
+measures recognition of known sentences, the situation \citet{kochmar2022} calls testing on data
+from the same source (a ``pretest'' set), in which word features also learn the topics of the
+training texts. As data from another source, the 590 test texts without any training text of
+similarity 0.5 or more were evaluated separately (last column of Table~\ref{tab:results}). On them
+all models drop, to 0.631 (TF-IDF), 0.559 (Sentence-BERT) and 0.539 (fastText), but stay well above
+the majority baseline (0.329). TF-IDF remains the best, with its lead shrinking from 26 to 7 points,
+probably because logistic regression can weight explicit emotion words (\emph{liūdnas},
+\emph{niekšas}) individually, while averaging dilutes them in fastText and Sentence-BERT was trained
+for paraphrase similarity, not emotion. With 590 texts, these accuracies are uncertain
+by about $\pm$4 points.
 
 \paragraph{Common errors.} The confusion matrices of the three models are alike
 (Figure~\ref{fig:confusion}). The most frequent errors in all of them are sadness and surprise
-predicted as anger (for Sentence-BERT 798 and 774 texts, for TF-IDF 135 and 136), followed by sadness
-predicted as neutral. Sadness, surprise and anger texts are personal utterances with many verbs,
-adverbs and pronouns (Section~\ref{sec:analysis}), and many of them contain no explicit emotion word,
-because the emotion was acted by the voice; the 263 texts read with several emotions show that the
-same words can carry any of them. Neutral (news) and joy (greetings, praise) have the most distinctive
-vocabulary and the highest F1 for both embeddings. Anger is over-predicted: its recall is higher than
-its precision in all three models (Sentence-BERT 0.727 against 0.651).
+predicted as anger (for Sentence-BERT 798 and 774 texts, for TF-IDF 135 and 136). Sadness and anger
+texts share many verbs, adverbs and pronouns (Section~\ref{sec:analysis}), and the emotion was acted
+by the voice, so the words alone need not show it; the 263 texts read with several emotions show
+that the same words can carry any of them. Neutral (news) and joy (greetings, praise) have the
+highest F1 for both embeddings, in line with their distinctive vocabulary. Anger is over-predicted:
+its recall is higher than its precision in all three models (Sentence-BERT 0.727 against 0.651).
 
-\paragraph{Precision or recall.} Which of the two matters more depends on the use. For flagging angry
-customer messages for a human, recall of anger matters more, because a missed angry message costs
-more than a false alarm. For choosing the emotion of synthesised speech, the purpose the EMO corpus was
-recorded for, precision matters more, because a wrongly emotional voice sounds worse than a neutral
-one.
+\paragraph{Precision or recall.} Which of the two matters more depends on the use. For flagging
+angry customer messages for a human, recall of anger matters more, because a missed angry message
+costs more than a false alarm. For choosing the emotion of synthesised speech, the purpose the EMO
+corpus was recorded for, precision matters more, because a wrongly emotional voice sounds worse than
+a neutral one.
 
 \section{Conclusions}
 
 A dataset of 134{,}951 single-label texts was built from the EMO metadata after excluding 263 texts
-read with several emotions and removing duplicates. The emotion classes have almost the same text
-length but different vocabulary and parts of speech: emotion words name joy and sadness, anger uses
-insults, commands and second-person pronouns, and neutral texts are noun-heavy news. With logistic
-regression, TF-IDF of lemma unigrams and bigrams performed best (0.931 accuracy, macro F1 0.930),
-ahead of Sentence-BERT (0.675) and fastText (0.626). A large part of the TF-IDF advantage comes from
-near-duplicate phrases of the same sentences in the training and test sets; on test texts without a
-similar training text all models drop to 0.54--0.63, with TF-IDF still the best. All models confuse
-sadness and surprise with anger most often. A split that keeps all phrases of one source sentence on
-the same side would give a more realistic estimate of performance on new texts.
+read with several emotions and removing duplicates. The classes have almost the same text length but
+different vocabulary and parts of speech; anger, for one, has the most pronouns and insults. With
+logistic regression, TF-IDF of lemma unigrams and bigrams performed best (0.931 accuracy, macro F1
+0.930), ahead of Sentence-BERT (0.675) and fastText (0.626). A large part of the TF-IDF advantage
+comes from near-duplicate phrases of the same sentences in the training and test sets; on test texts
+without a similar training text all models drop to 0.54--0.63, with TF-IDF still the best. All
+models confuse sadness and surprise with anger most often.
 
 \section*{Declaration on the Use of Artificial Intelligence}
 
