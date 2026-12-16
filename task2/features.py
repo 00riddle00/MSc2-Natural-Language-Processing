@@ -36,8 +36,8 @@ HOP_LENGTH = 160  # 10 ms frame shift, 15 ms (60 %) overlap
 N_FFT = 512  # FFT size: next power of 2 above the frame; frames zero-padded
 WINDOW = "hamming"  # usual for acoustic features (Jurafsky & Martin)
 # Triangular mel filters between 0 Hz and the Nyquist frequency. 80 as in
-# Jurafsky & Martin (80 or 128); with N_FFT = 512, 128 filters would leave
-# the lowest ones a single FFT bin each.
+# Jurafsky & Martin (80 or 128); with N_FFT = 512, several of the lowest of
+# 128 filters would cover a single FFT bin.
 N_MELS = 80
 F_MIN, F_MAX = 0.0, SR / 2
 AMIN = 1e-10  # power floor before the log: digital silence gives -100 dB
